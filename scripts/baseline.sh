@@ -20,11 +20,13 @@ cd /home/user
 name="${1:-random}"
 case "$name" in
   random)
-    python -m baseline.random_baseline --output-dir outputs/random_baseline
+    output_dir="outputs/random_baseline"
+    python -m baseline.random_baseline --output-dir "$output_dir"
     ;;
   standard_llm)
     limit="${2:-100}"
-    python -m baseline.standard_llm --limit "$limit" --output-dir outputs/standard_llm
+    output_dir="outputs/standard_llm"
+    python -m baseline.standard_llm --limit "$limit" --output-dir "$output_dir"
     ;;
   *)
     echo "Unknown baseline: $name" >&2
@@ -32,4 +34,4 @@ case "$name" in
     ;;
 esac
 
-bash scripts/evaluate.sh outputs/random_baseline/predictions.jsonl
+bash scripts/evaluate.sh "$output_dir/predictions.jsonl"
