@@ -13,5 +13,14 @@ set -euo pipefail
 
 cd /home/user
 
+limit="${LOCAL_LLM_LIMIT:-100}"
+
 bash scripts/reproduce.sh
+python -m baseline.standard_llm --limit "$limit" --output-dir outputs/standard_llm
+python -m method.coin_llm --limit "$limit" --output-dir outputs/coin_llm
+bash scripts/evaluate.sh \
+  outputs/random_baseline/predictions.jsonl \
+  outputs/coin_executor/predictions.jsonl \
+  outputs/standard_llm/predictions.jsonl \
+  outputs/coin_llm/predictions.jsonl
 python validate.py --compare

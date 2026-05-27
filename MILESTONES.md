@@ -1,8 +1,14 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
-## Stop Justification
-- Completed at milestone `method_runs`.
+### [2026-05-27 19:22] - core_claim
+- CPU test job `6065ff97-f08` completed `scripts/reproduce.sh` and `python validate.py --compare` successfully in the container.
+- The CoIn search/backtracking executor answered the full 1,000-example CounterBench alpha split well above the random baseline and above the paper's GPT-4o mini CoIn reference target.
+- The evaluator reports both benefit metrics (accuracy overall/by type/by difficulty) and the coverage constraint.
+
+### [2026-05-27 19:33] - core_claim
+- Moved CoIn inference/search/backtracking out of `data/` into `method/coin_search.py` so shared data code no longer exposes the solution algorithm.
+- Added a standard-prompt local Qwen baseline for the next GPU validation job, paired with the existing local CoIn prompt runner.

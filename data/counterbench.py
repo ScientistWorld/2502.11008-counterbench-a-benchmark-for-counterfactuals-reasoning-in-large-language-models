@@ -11,7 +11,6 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
 
 
 DATA_DIR = Path(__file__).resolve().parent
@@ -199,133 +198,11 @@ def target_variable(question: str) -> str:
     return m.group(1).strip()
 
 
-def _literal_value(lit: Literal, values: dict[str, int]) -> int | None:
-    if lit.name not in values:
-        return None
-    val = values[lit.name]
-    return 1 - val if lit.negated else val
-
-
-def evaluate_rule(rule: Rule, values: dict[str, int]) -> int | None:
-    vals = [_literal_value(lit, values) for lit in rule.inputs]
-    if rule.op == "AND":
-        if any(v == 0 for v in vals):
-            return 0
-        if any(v is None for v in vals):
-            return None
-        return 1
-    if rule.op == "OR":
-        if any(v == 1 for v in vals):
-            return 1
-        if any(v is None for v in vals):
-            return None
-        return 0
-    if any(v is None for v in vals):
-        return None
-    ivals = [int(v) for v in vals]
-    if rule.op == "ID":
-        return ivals[0]
-    if rule.op == "NOT":
-        return 1 - ivals[0]
-    raise ValueError(rule.op)
-
-
-def infer_values(rules: Iterable[Rule], known: dict[str, int]) -> tuple[dict[str, int], list[str]]:
-    values = dict(known)
-    trace: list[str] = [f"{k}={v}" for k, v in sorted(values.items())]
-    changed = True
-    while changed:
-        changed = False
-        for rule in rules:
-            if rule.target in values:
-                continue
-            val = evaluate_rule(rule, values)
-            if val is not None:
-                values[rule.target] = val
-                rhs = f" {rule.op} ".join(("not " if lit.negated else "") + lit.name for lit in rule.inputs)
-                trace.append(f"{rule.target} = {rhs} -> {val}")
-                changed = True
-    return values, trace
-
-
 def _bernoulli_roots(given_info: str) -> set[str]:
     return set(re.findall(r"\b([A-Za-z][A-Za-z0-9_]*)\s*~\s*Bern", given_info))
 
 
-def _root_variables(rules: list[Rule], given_info: str) -> list[str]:
+def root_variables(rules: list[Rule], given_info: str) -> list[str]:
     targets = {rule.target for rule in rules}
     parents = {lit.name for rule in rules for lit in rule.inputs}
     return sorted((parents - targets) | _bernoulli_roots(given_info))
-
-
-def _solve_item_no_abduction(item: dict) -> tuple[str, dict[str, int], list[str]]:
-    rules = parse_rules(item["given_info"])
-    known = parse_assignments(item)
-    values, trace = infer_values(rules, known)
-    target = target_variable(item["question"])
-    if target not in values:
-        return "incomprehensible", values, trace
-    return "yes" if values[target] == 1 else "no", values, trace
-
-
-def solve_item_with_abduction(item: dict) -> tuple[str, dict[str, int], list[str]]:
-    """Solve deterministic SCM questions by abduction, action, prediction.
-
-    The main alpha split mostly gives interventions directly.  The additional
-    backdoor split includes root priors and observed descendants, so first infer
-    root contexts consistent with the observation, then apply the intervention.
-    If all consistent contexts agree on the target, return that value.
-    """
-    rules = parse_rules(item["given_info"])
-    observations = parse_observations(item["given_info"])
-    interventions = parse_interventions(item["question"])
-    roots = _root_variables(rules, item["given_info"])
-    target = target_variable(item["question"])
-    if not observations or not roots:
-        return _solve_item_no_abduction(item)
-
-    traces: list[str] = [
-        "abduction: roots="
-        + (", ".join(roots) or "none")
-        + "; observations="
-        + (", ".join(f"{k}={v}" for k, v in sorted(observations.items())) or "none")
-    ]
-    candidates: list[dict[str, int]] = []
-    for mask in range(1 << len(roots)):
-        context = {root: (mask >> i) & 1 for i, root in enumerate(roots)}
-        observed_world, obs_trace = infer_values(rules, context)
-        if all(observed_world.get(k) == v for k, v in observations.items()):
-            candidates.append(context)
-            traces.append(
-                "consistent context "
-                + ", ".join(f"{k}={v}" for k, v in sorted(context.items()))
-                + " via "
-                + "; ".join(obs_trace)
-            )
-
-    target_values: set[int] = set()
-    final_values: dict[str, int] = {}
-    for context in candidates:
-        counterfactual_known = dict(context)
-        counterfactual_known.update(interventions)
-        values, pred_trace = infer_values(rules, counterfactual_known)
-        final_values = values
-        if target in values:
-            target_values.add(values[target])
-        traces.append(
-            "action/prediction from "
-            + ", ".join(f"{k}={v}" for k, v in sorted(counterfactual_known.items()))
-            + ": "
-            + "; ".join(pred_trace)
-        )
-
-    if len(target_values) == 1:
-        value = next(iter(target_values))
-        return "yes" if value == 1 else "no", final_values, traces
-    return "incomprehensible", final_values, traces
-
-
-def solve_item(item: dict) -> tuple[str, dict[str, int], list[str]]:
-    if item.get("type") == "backdoor":
-        return solve_item_with_abduction(item)
-    return _solve_item_no_abduction(item)

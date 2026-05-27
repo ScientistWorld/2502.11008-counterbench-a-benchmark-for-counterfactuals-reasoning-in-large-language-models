@@ -15,6 +15,8 @@ REFERENCE_METHOD_MAP = {
     "coin_gpt4o_mini": "coin_gpt4o_mini",
     "random_baseline": "random",
     "random": "random",
+    "standard_local_qwen": "standard_local_qwen",
+    "coin_local_qwen": "coin_local_qwen",
 }
 
 

@@ -22,6 +22,10 @@ case "$name" in
   random)
     python -m baseline.random_baseline --output-dir outputs/random_baseline
     ;;
+  standard_llm)
+    limit="${2:-100}"
+    python -m baseline.standard_llm --limit "$limit" --output-dir outputs/standard_llm
+    ;;
   *)
     echo "Unknown baseline: $name" >&2
     exit 2

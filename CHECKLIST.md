@@ -19,6 +19,7 @@
 - [x] Evaluation code in `eval/`
 - [x] Method implementation in `method/`
 - [x] Baseline implementation in `baseline/`
+- [x] Prompt-based local LLM baseline and CoIn runner prepared for GPU validation
 
 ## Scripts
 - [x] `scripts/evaluate.sh`
@@ -36,7 +37,7 @@
 ## Milestones
 - [x] `method_runs`
 - [x] `core_claim`
-- [ ] `core_claim_plus`
+- [ ] `core_claim_plus` — pending local-Qwen prompt job analysis
 - [ ] `secondary_claims`
 - [ ] `majority`
 - [ ] `near_complete`

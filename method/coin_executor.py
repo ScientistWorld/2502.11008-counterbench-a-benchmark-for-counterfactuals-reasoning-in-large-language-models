@@ -17,10 +17,10 @@ from data.counterbench import (
     load_alpha,
     parse_assignments,
     parse_rules,
-    solve_item,
     target_variable,
     variable_count,
 )
+from method.coin_search import solve_item
 
 
 def format_reasoning(item: dict, values: dict[str, int], trace: list[str], answer: str) -> str:
@@ -81,4 +81,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
