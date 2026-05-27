@@ -92,6 +92,16 @@ def read_predictions(path: Path) -> tuple[str, dict[str, dict]]:
     return method, by_id
 
 
+def score_methods(path: Path) -> set[str]:
+    if not path.exists():
+        return set()
+    scores = json.loads(path.read_text())
+    methods = set()
+    for experiment in scores.get("experiments", {}).values():
+        methods.update(experiment.get("results", {}).keys())
+    return methods
+
+
 def accuracy(rows_by_id: dict[str, dict], expected: dict[str, dict]) -> dict[str, float]:
     correct = 0
     answered = 0
@@ -143,13 +153,17 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("prediction_paths", nargs="+")
     parser.add_argument("--output", default="scoring/scores_train.json")
+    parser.add_argument("--score-methods", default=None)
     args = parser.parse_args()
 
     expected = benchmark_index()
+    requested_methods = score_methods(Path(args.score_methods)) if args.score_methods else set()
     results = {}
     difficulty_results = {}
     for pred_path in args.prediction_paths:
         method, rows_by_id = read_predictions(Path(pred_path))
+        if requested_methods and method not in requested_methods:
+            continue
         metrics = accuracy(rows_by_id, expected)
         results[method] = {
             key: metrics[key]

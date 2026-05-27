@@ -1,4 +1,5 @@
-action: done
+action: submit
 gpus: 0
 test: false
-notes: "Deterministic stratified complement split; 64 train metrics, 64 test metrics; coin_gpt4o_mini train/test overall accuracy 95.6/96.4 and random 48.8/49.0; partial local-Qwen artifacts are penalized by coverage."
+milestone: core_claim
+notes: "Re-run split evaluation after filtering default train/test scoring to methods present in scoring/scores.json."

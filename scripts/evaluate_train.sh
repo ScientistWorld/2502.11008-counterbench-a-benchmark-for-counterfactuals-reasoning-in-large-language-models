@@ -17,7 +17,10 @@ if [ "$#" -eq 0 ]; then
     echo "No prediction artifacts found under outputs/*/predictions.jsonl" >&2
     exit 2
   fi
-  set -- "${prediction_paths[@]}"
+  python -m eval.train.evaluate \
+    --output scoring/scores_train.json \
+    --score-methods scoring/scores.json \
+    "${prediction_paths[@]}"
+else
+  python -m eval.train.evaluate --output scoring/scores_train.json "$@"
 fi
-
-python -m eval.train.evaluate --output scoring/scores_train.json "$@"
