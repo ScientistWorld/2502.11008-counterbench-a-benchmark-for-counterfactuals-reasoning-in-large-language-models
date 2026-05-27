@@ -2,25 +2,26 @@
 
 ## Initial Assessment
 
-The workspace claimed `core_claim` and had a working CounterBench reproduction, packaged scripts, method/baseline code, train/test evaluators, and score artifacts. The claimed milestone was broadly justified: the implemented counterfactual inference procedure runs end-to-end on the released 1,000-example alpha benchmark and scores far above the random baseline.
+The workspace started at `core_claim` with a packaged CounterBench reproduction, method/baseline/eval code, score artifacts, train/test evaluators, download script, and prior successful validation records. The claimed milestone remains justified: the implemented counterfactual inference procedure runs end-to-end on the released 1,000-example CounterBench alpha benchmark and substantially outperforms the random baseline.
 
 ## Issues Found
 
-- **Critical:** The top-level evaluator trusted `gold`, `type`, and `difficulty` fields supplied by prediction artifacts and computed accuracy over submitted rows only. A future method could omit hard examples or provide incorrect metadata and inflate `scoring/scores.json`.
-- **Minor:** `briefing/evaluation.md` did not fully document the balance and valid-answer metrics and still described the prediction artifact as if method-provided labels were part of the scoring contract.
-- **Minor:** Root `README.md` is a bind-mounted `/dev/null` character device in this runtime. It is tracked in git history, but cannot be replaced from inside the workspace because the mount is read-only/busy. It is marked skip-worktree and does not affect validation or gym artifacts.
+- **Minor:** The root contains system-managed ignored artifacts and device-file mounts such as `.codex/`, `.git-credentials`, `protocol.md`, and the `/dev/null`-backed `README.md`. These are outside the reproducible gym artifacts and are either ignored or documented; no functional fix is possible or needed inside the workspace.
+- **Minor:** The main reproduced method is a deterministic executable implementation of the paper's reasoning computation, not a closed API LLM run. This is documented in `PROGRESS.md` and `briefing/method.md`; it limits claims beyond `core_claim` but does not break the reusable benchmark.
 
 ## Fixes Applied
 
-- Updated `eval/evaluate_counterbench.py` so scoring loads benchmark ground truth from `data/downloads/data_balanced_alpha_V1.json` through `data.counterbench`, indexes predictions by `question_id`, treats missing predictions as incorrect, and computes query type and difficulty from the benchmark rather than prediction metadata.
-- Updated `briefing/evaluation.md` to document `min_type_accuracy`, `min_difficulty_accuracy`, `valid_answer_percent`, and the prediction artifact contract without leaking method details.
-- Regenerated `scoring/scores.json`, `scoring/scores_train.json`, and `scoring/scores_test.json`, then ran `bash scripts/evaluate.sh`, `bash scripts/evaluate_train.sh`, `bash scripts/evaluate_test.sh`, and `python validate.py --compare` successfully.
+- No code or scoring fixes were needed during this final pass.
+- Verified that strict method-agnostic files (`briefing/problem.md`, `briefing/evaluation.md`, and `scoring/EXPERIMENTS.md`) do not leak the proposed method's algorithm or implementation details.
+- Verified that `scripts/download.sh` is self-contained, contains no `shared/` references, and its CounterBench Hugging Face URLs return HTTP 200. Also verified the optional Qwen model repository by checking its `config.json` URL.
+- Verified `eval/` and `data/` do not import from `method/`, `scripts/evaluate.sh` scores prediction artifacts rather than rerunning a method, and train/test evaluation artifacts are complete and independently wired.
+- Ran `python validate.py --compare`; all scoring and structural checks passed.
 
 ## Final Judgment
 
-The workspace is ready to serve as a research gym. Problem/solution separation is clean: strict method-agnostic files describe the task and metrics without exposing the paper's algorithm, `eval/` and `data/` do not import from `method/`, and `scripts/evaluate.sh` is reusable for any method that writes prediction JSONL artifacts with question IDs and predictions.
+The workspace is ready to serve as a research gym. From-scratch agents can use the method-agnostic problem, data, and evaluator without seeing the solution, while improve-mode agents have a documented implementation and baseline score to beat. The scoring captures overall accuracy, per-type robustness, per-difficulty robustness, coverage, and valid-answer constraints without measuring deviation from the paper.
 
 - Milestone: core_claim
 - Ready for gym use: yes
-- Confidence: high
-- Key limitation: The main reproduced score uses a deterministic executable implementation of the paper's reasoning computation rather than a closed API LLM; this is documented in `PROGRESS.md`.
+- Confidence: medium
+- Key limitation: The reproduced core result uses a deterministic executable CoIn-style reasoning implementation rather than reproducing the closed-model LLM prompt experiment directly.
