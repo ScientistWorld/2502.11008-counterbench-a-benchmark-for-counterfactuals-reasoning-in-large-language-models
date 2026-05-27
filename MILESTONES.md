@@ -24,3 +24,8 @@
 ### [2026-05-27 19:57] - core_claim
 - Continuation audit restored `core_claim`: the implementation matches CoIn's extraction, iterative inference, backtracking, and reassessment steps; evaluation remains method-independent.
 - Fixed `scripts/run.sh` so optional local-Qwen prompt scores are written to `scoring/local_qwen_scores.json` instead of overwriting the paper-aligned `scoring/scores.json` before validation.
+
+### [2026-05-27 20:04] - core_claim
+- GPU test job `0327cc35-996` completed successfully with exit code 0.
+- The job revalidated the core reproduction in-container: 96.0% CoIn executor accuracy versus 48.9% random accuracy, with `python validate.py --compare` passing.
+- The optional 40-example local-Qwen comparison was neutral/negative: standard prompting reached 52.5% accuracy and CoIn prompting reached 50.0%, so `core_claim_plus` is not claimed.

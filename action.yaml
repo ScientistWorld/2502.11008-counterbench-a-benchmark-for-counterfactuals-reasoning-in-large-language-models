@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
+action: done
+gpus: 0
+test: false
 milestone: core_claim
-notes: "Core claim restored after audit; run full validated reproduction plus optional 40-example local-Qwen standard-vs-CoIn comparison written to scoring/local_qwen_scores.json."
+notes: "Job 0327cc35-996 revalidated the core claim in-container; optional local-Qwen prompt extension was neutral/negative, so the honest final milestone is core_claim."

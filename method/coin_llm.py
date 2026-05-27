@@ -51,7 +51,7 @@ def main() -> None:
     model = AutoModelForCausalLM.from_pretrained(
         args.model,
         local_files_only=True,
-        torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
+        dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
         device_map="auto",
     )
     data = load_alpha(Path(args.dataset))[: args.limit]
@@ -93,4 +93,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

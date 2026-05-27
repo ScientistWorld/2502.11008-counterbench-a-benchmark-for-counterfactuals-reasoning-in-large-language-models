@@ -12,19 +12,20 @@
 
 ## Results
 
-On the 1,000-example alpha benchmark after the latest local lightweight rerun:
+On the 1,000-example alpha benchmark after the latest validated container run:
 
 - Random baseline: 48.9% overall accuracy.
 - CoIn executor reproduction: 96.0% overall accuracy.
 - CoIn by type: 100.0% basic, 92.0% conditional, 96.0% joint, 96.0% nested.
 - Packaged CPU test job `6065ff97-f08` completed successfully with exit code 0. It reproduced the same core claim in the container, with 95.5% executor accuracy and 48.9% random-baseline accuracy.
-- The local-Qwen prompt path is implemented as an additional validation axis; it does not replace the validated executor score. It is bounded to 40 examples by default for the one-hour GPU test queue.
+- GPU test job `0327cc35-996` completed successfully with exit code 0. It reproduced the current 96.0% executor accuracy, ran `python validate.py --compare` successfully in the container, and then ran the optional 40-example local-Qwen prompt comparison.
+- Optional local-Qwen prompt result on the first 40 examples: standard prompting reached 52.5% accuracy and the CoIn prompt runner reached 50.0% accuracy. This is preserved in `scoring/local_qwen_scores.json` as a negative/neutral extension result and does not support a `core_claim_plus` milestone.
 
 The paper reports 80.6% overall for GPT-4o mini with CoIn and 50.0% for GPT-4o mini standard prompting.
 
 ## Remaining
 
-- Submitted extension: run and analyze the local-Qwen standard-vs-CoIn prompt comparison. If CoIn improves the local LLM over standard prompting, record it as `core_claim_plus`; if not, keep it as a documented negative result and preserve the executor-based core reproduction.
+- The local-Qwen standard-vs-CoIn prompt comparison has been run and documented. It did not improve over standard prompting on the bounded 40-example subset, so the milestone remains `core_claim`.
 - Higher milestones would require reproducing additional paper axes, such as multiple closed/API LLMs or CLADDER generalization. Those are outside the core packaged claim because paid APIs are disallowed and the main reusable benchmark already validates the central CounterBench result.
 
 ## Issues
@@ -34,6 +35,7 @@ The paper reports 80.6% overall for GPT-4o mini with CoIn and 50.0% for GPT-4o m
 - The released Hugging Face dataset card says 1.2K examples, while the paper's main CounterBench alpha benchmark contains 1,000 examples. The extra 200 backdoor examples are downloaded but not part of the main score.
 - Continuation audit found a parser gap for the extra backdoor split (`Bern(...)` root syntax and observed text ending in `occur`/`occurs`). The parser now handles that syntax with an abduction-action-prediction path while preserving the main alpha score contract.
 - Continuation audit found that the optional local-Qwen path would have overwritten `scoring/scores.json` with non-reference method names before running `validate.py --compare`. `scripts/run.sh` now validates the core reproduction first and writes optional local-Qwen results to `scoring/local_qwen_scores.json`.
+- The optional local-Qwen prompt comparison is intentionally excluded from `scoring/scores.json` because it is not part of the paper-reported reference table and did not improve over the standard local prompt on the bounded subset.
 - A pre-existing root `README.md` device-file anomaly remains outside the reproduction artifacts; it is marked skip-worktree locally and does not affect the validated benchmark files.
 
 ## Deviations from Paper
