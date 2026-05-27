@@ -12,16 +12,6 @@
           "vars8_accuracy": 96.0,
           "vars9_accuracy": 98.0
         },
-        "coin_local_qwen": {
-          "coverage_percent": 3.8,
-          "min_difficulty_accuracy": 0.0,
-          "valid_answer_percent": 3.8,
-          "vars5_accuracy": 11.0,
-          "vars6_accuracy": 0.0,
-          "vars7_accuracy": 0.0,
-          "vars8_accuracy": 0.0,
-          "vars9_accuracy": 0.0
-        },
         "random": {
           "coverage_percent": 100.0,
           "min_difficulty_accuracy": 45.0,
@@ -31,16 +21,6 @@
           "vars7_accuracy": 52.0,
           "vars8_accuracy": 45.0,
           "vars9_accuracy": 49.0
-        },
-        "standard_local_qwen": {
-          "coverage_percent": 3.8,
-          "min_difficulty_accuracy": 0.0,
-          "valid_answer_percent": 3.8,
-          "vars5_accuracy": 11.0,
-          "vars6_accuracy": 0.0,
-          "vars7_accuracy": 0.0,
-          "vars8_accuracy": 0.0,
-          "vars9_accuracy": 0.0
         }
       }
     },
@@ -56,16 +36,6 @@
           "nested_accuracy": 96.0,
           "valid_answer_percent": 100.0
         },
-        "coin_local_qwen": {
-          "accuracy": 2.2,
-          "basic_accuracy": 8.8,
-          "conditional_accuracy": 0.0,
-          "coverage_percent": 3.8,
-          "joint_accuracy": 0.0,
-          "min_type_accuracy": 0.0,
-          "nested_accuracy": 0.0,
-          "valid_answer_percent": 3.8
-        },
         "random": {
           "accuracy": 49.0,
           "basic_accuracy": 45.6,
@@ -75,16 +45,6 @@
           "min_type_accuracy": 45.6,
           "nested_accuracy": 55.2,
           "valid_answer_percent": 100.0
-        },
-        "standard_local_qwen": {
-          "accuracy": 2.2,
-          "basic_accuracy": 8.8,
-          "conditional_accuracy": 0.0,
-          "coverage_percent": 3.8,
-          "joint_accuracy": 0.0,
-          "min_type_accuracy": 0.0,
-          "nested_accuracy": 0.0,
-          "valid_answer_percent": 3.8
         }
       }
     }

@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Re-run split evaluation after filtering default train/test scoring to methods present in scoring/scores.json."
+notes: "Deterministic stratified complement split; 32 train metrics, 32 test metrics; split scores contain only reference methods from scores.json; validation passes."
