@@ -19,4 +19,4 @@
 - Fixed parser support for the downloaded extra backdoor split's Bernoulli-root and `occur`/`occurs` observation syntax without changing the main evaluation contract.
 
 ## Stop Justification
-- Completed at milestone `core_claim`; the packaged environment includes data download, method, baseline, evaluation, scoring, and reproduction scripts.
+- Completed at milestone `core_claim`.
