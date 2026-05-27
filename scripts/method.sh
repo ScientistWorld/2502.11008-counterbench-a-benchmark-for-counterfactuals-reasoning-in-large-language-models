@@ -6,9 +6,10 @@
 # Usage:
 #   bash scripts/method.sh
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+limit="${1:-0}"
+python -m method.coin_executor --limit "$limit" --output-dir outputs/coin_executor
+bash scripts/evaluate.sh outputs/coin_executor/predictions.jsonl

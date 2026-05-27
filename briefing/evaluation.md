@@ -1,15 +1,15 @@
 # Evaluation
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocal for other scientists trying to solve the same problem, where they should not see this paper's solution.
-
 ## Metrics
 
-<!-- What metrics are used? How are they computed? What does higher/lower mean? -->
+The primary metric is exact binary answer accuracy. Responses are normalized to `yes`, `no`, or `incomprehensible`; only the correct `yes`/`no` answer counts as correct.
+
+The evaluation also reports accuracy by query type (`basic`, `conditional`, `joint`, `nested`) and by causal-graph size (`5` through `9` variables). `coverage_percent` records how much of the 1,000-example alpha benchmark was answered.
 
 ## Baselines and Targets
 
-<!-- What performance levels exist as reference points? Include the paper's reported numbers as targets, and any standard baselines. A scientist agent should know what "good" looks like. -->
+The released benchmark is balanced, so random guessing is expected to score about 50% accuracy. The paper reports GPT-4o mini at 50.0% with standard prompting, 61.7% with CausalCoT, 47.5% with a solver baseline, and 80.6% with the proposed counterfactual reasoning paradigm.
 
 ## Evaluation Protocol
 
-<!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
+Methods write JSONL prediction artifacts with `question_id`, `gold`, `prediction`, `type`, and `difficulty`. `scripts/evaluate.sh` reads those artifacts and writes `scoring/scores.json`. The evaluator does not import from `method/` or rerun the method.

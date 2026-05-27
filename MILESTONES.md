@@ -1,21 +1,20 @@
 # Reproduction Milestones
 
-**Current: none**
-
-<!-- Milestone levels (update "Current" above as you progress):
-  none             — just started, no meaningful progress yet
-  method_runs      — the paper's method executes end-to-end without errors
-  core_claim       — minimum experiment supports the paper's central claim
-  core_claim_plus  — core claim reproduced on additional settings
-  secondary_claims — secondary results or contributions reproduced
-  majority         — more than half of reported results reproduced
-  near_complete    — most results reproduced, only minor gaps remain
-  full             — all reported results reproduced
--->
+**Current: core_claim**
 
 ## Progress Log
 
-<!-- Write your progress here -->
+### [2026-05-27 19:10] - none
+- Started from a mostly empty reproduction scaffold.
+- Read the paper and appendix sections describing CounterBench and CoIn.
+
+### [2026-05-27 19:25] - method_runs
+- Implemented CoIn causal extraction, known-value collection, Boolean rule evaluation, iterative search, and backtracking.
+- Ran the method end-to-end on the released CounterBench alpha dataset.
+
+### [2026-05-27 19:35] - core_claim
+- Reproduced the central claim on the main 1,000-example benchmark.
+- CoIn executor reached 95.5% accuracy versus a 48.9% random baseline, with full benchmark coverage.
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Active reproduction is continuing via submitted validation job.

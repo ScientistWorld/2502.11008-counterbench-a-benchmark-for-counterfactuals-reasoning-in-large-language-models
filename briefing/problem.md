@@ -1,17 +1,15 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Can a language-model-based system answer deterministic counterfactual questions from explicitly stated causal rules, without relying on world knowledge or memorized associations?
+
+The task input is a short hypothetical world containing Boolean causal relations among nonsensical variables, optional observations, and a counterfactual query. The output is a binary `yes` or `no` answer indicating whether the target event occurs under the stated hypothetical intervention.
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Counterfactual reasoning is central to causal decision-making, but many language models struggle when the problem requires following formal causal structure rather than surface plausibility. A good benchmark isolates that ability with unfamiliar names and deterministic rules.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system should answer balanced `yes`/`no` counterfactual questions substantially above random chance across basic, conditional, joint, and nested query types, while covering the full benchmark rather than abstaining on hard cases.

@@ -13,8 +13,19 @@
 # Usage:
 #   bash scripts/baseline.sh <name>
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run baseline
+name="${1:-random}"
+case "$name" in
+  random)
+    python -m baseline.random_baseline --output-dir outputs/random_baseline
+    ;;
+  *)
+    echo "Unknown baseline: $name" >&2
+    exit 2
+    ;;
+esac
+
+bash scripts/evaluate.sh outputs/random_baseline/predictions.jsonl

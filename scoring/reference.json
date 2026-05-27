@@ -1,0 +1,115 @@
+{
+  "experiments": {
+    "counterbench_by_type": {
+      "description": "CounterBench alpha benchmark accuracy by counterfactual question type, using the paper's GPT-4o mini results as the main scalable target.",
+      "weight": 0.7,
+      "primary_metric": "accuracy",
+      "metrics": {
+        "accuracy": {"higher_is_better": true, "coefficient": 1.0},
+        "basic_accuracy": {"higher_is_better": true, "coefficient": 0.25},
+        "conditional_accuracy": {"higher_is_better": true, "coefficient": 0.25},
+        "joint_accuracy": {"higher_is_better": true, "coefficient": 0.25},
+        "nested_accuracy": {"higher_is_better": true, "coefficient": 0.25},
+        "coverage_percent": {"higher_is_better": true, "coefficient": 0.2}
+      },
+      "results": {
+        "random": {
+          "type": "baseline",
+          "accuracy": 50.0,
+          "basic_accuracy": 50.0,
+          "conditional_accuracy": 50.0,
+          "joint_accuracy": 50.0,
+          "nested_accuracy": 50.0,
+          "coverage_percent": 100.0
+        },
+        "standard_gpt4o_mini": {
+          "type": "baseline",
+          "accuracy": 50.0,
+          "basic_accuracy": 50.0,
+          "conditional_accuracy": 50.0,
+          "joint_accuracy": 50.0,
+          "nested_accuracy": 50.0,
+          "coverage_percent": 100.0
+        },
+        "causalcot_gpt4o_mini": {
+          "type": "baseline",
+          "accuracy": 61.7,
+          "basic_accuracy": 57.2,
+          "conditional_accuracy": 66.4,
+          "joint_accuracy": 60.0,
+          "nested_accuracy": 63.2,
+          "coverage_percent": 100.0
+        },
+        "solver_gpt4o_mini": {
+          "type": "baseline",
+          "accuracy": 47.5,
+          "basic_accuracy": 35.2,
+          "conditional_accuracy": 54.4,
+          "joint_accuracy": 50.4,
+          "nested_accuracy": 50.0,
+          "coverage_percent": 100.0
+        },
+        "coin_gpt4o_mini": {
+          "type": "proposed",
+          "accuracy": 80.6,
+          "basic_accuracy": 82.8,
+          "conditional_accuracy": 79.2,
+          "joint_accuracy": 80.0,
+          "nested_accuracy": 80.4,
+          "coverage_percent": 100.0
+        }
+      }
+    },
+    "counterbench_by_difficulty": {
+      "description": "CounterBench alpha accuracy by number of variables for GPT-4o mini.",
+      "weight": 0.3,
+      "primary_metric": "vars5_accuracy",
+      "metrics": {
+        "vars5_accuracy": {"higher_is_better": true, "coefficient": 0.2},
+        "vars6_accuracy": {"higher_is_better": true, "coefficient": 0.2},
+        "vars7_accuracy": {"higher_is_better": true, "coefficient": 0.2},
+        "vars8_accuracy": {"higher_is_better": true, "coefficient": 0.2},
+        "vars9_accuracy": {"higher_is_better": true, "coefficient": 0.2},
+        "coverage_percent": {"higher_is_better": true, "coefficient": 0.2}
+      },
+      "results": {
+        "random": {
+          "type": "baseline",
+          "vars5_accuracy": 50.0,
+          "vars6_accuracy": 50.0,
+          "vars7_accuracy": 50.0,
+          "vars8_accuracy": 50.0,
+          "vars9_accuracy": 50.0,
+          "coverage_percent": 100.0
+        },
+        "standard_gpt4o_mini": {
+          "type": "baseline",
+          "vars5_accuracy": 50.0,
+          "vars6_accuracy": 50.0,
+          "vars7_accuracy": 50.0,
+          "vars8_accuracy": 50.0,
+          "vars9_accuracy": 50.0,
+          "coverage_percent": 100.0
+        },
+        "causalcot_gpt4o_mini": {
+          "type": "baseline",
+          "vars5_accuracy": 67.0,
+          "vars6_accuracy": 61.0,
+          "vars7_accuracy": 63.5,
+          "vars8_accuracy": 61.5,
+          "vars9_accuracy": 55.5,
+          "coverage_percent": 100.0
+        },
+        "coin_gpt4o_mini": {
+          "type": "proposed",
+          "vars5_accuracy": 92.0,
+          "vars6_accuracy": 82.0,
+          "vars7_accuracy": 82.0,
+          "vars8_accuracy": 73.5,
+          "vars9_accuracy": 73.5,
+          "coverage_percent": 100.0
+        }
+      }
+    }
+  }
+}

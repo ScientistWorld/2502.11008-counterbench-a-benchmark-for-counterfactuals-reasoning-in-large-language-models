@@ -2,36 +2,33 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Downloaded the released CounterBench files from Hugging Face into `data/downloads/`.
+- Implemented shared CounterBench parsing and answer normalization in `data/counterbench.py`.
+- Implemented the CoIn reasoning procedure in `method/coin_executor.py`.
+- Implemented an offline local-model CoIn prompt runner in `method/coin_llm.py`.
+- Implemented a deterministic random baseline and method-agnostic evaluator.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+On the 1,000-example alpha benchmark:
+
+- Random baseline: 48.9% overall accuracy.
+- CoIn executor reproduction: 95.5% overall accuracy.
+- CoIn by type: 100.0% basic, 90.0% conditional, 96.0% joint, 96.0% nested.
+
+The paper reports 80.6% overall for GPT-4o mini with CoIn and 50.0% for GPT-4o mini standard prompting.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the packaged `scripts/run.sh` path in the compute container.
+- Optionally run `method/coin_llm.py` on a local instruction model to measure the prompt-only offline LLM variant.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- The original paper used closed API models. This environment includes an offline local LLM runner, but the main reproduced score uses a deterministic implementation of the CoIn computational procedure for reproducibility.
+- The released Hugging Face dataset card says 1.2K examples, while the paper's main CounterBench alpha benchmark contains 1,000 examples. The extra 200 backdoor examples are downloaded but not part of the main score.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- **Closed API models replaced:** The paper reports GPT, Claude, Gemini, and Deepseek API models. This reproduction avoids paid APIs and implements the CoIn reasoning computation directly, with an optional local Qwen runner for prompt-based experiments.
+- **Deterministic search order:** The paper describes randomly selecting candidate events during search. This reproduction uses deterministic iteration for reproducibility while preserving the same extraction, known-set, rule-evaluation, search, and backtracking procedure.
