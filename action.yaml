@@ -1,5 +1,5 @@
-action: done
+action: submit
 gpus: 0
-test: false
+test: true
 milestone: core_claim
-notes: "Hardened download.sh so public CounterBench/Qwen fetches restore data/downloads without shared-cache symlinks; validation passes."
+notes: "CPU test: rerun packaged reproduction, stricter score metrics, train/test scoring, and validate.py --compare in the container."

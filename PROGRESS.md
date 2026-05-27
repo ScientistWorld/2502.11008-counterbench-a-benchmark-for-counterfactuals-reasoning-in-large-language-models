@@ -20,6 +20,7 @@ On the 1,000-example alpha benchmark after the latest validated container run:
 - Packaged CPU test job `6065ff97-f08` completed successfully with exit code 0. It reproduced the same core claim in the container, with 95.5% executor accuracy and 48.9% random-baseline accuracy.
 - GPU test job `0327cc35-996` completed successfully with exit code 0. It reproduced the current 96.0% executor accuracy, ran `python validate.py --compare` successfully in the container, and then ran the optional 40-example local-Qwen prompt comparison.
 - Optional local-Qwen prompt result on the first 40 examples: standard prompting reached 52.5% accuracy and the CoIn prompt runner reached 50.0% accuracy. This is preserved in `scoring/local_qwen_scores.json` as a negative/neutral extension result and does not support a `core_claim_plus` milestone.
+- The main `scoring/scores.json` now reports the same benefit, balance, and constraint metrics as `scoring/reference.json`: per-type and per-difficulty accuracy, worst-slice accuracy, coverage, and valid-answer rate. Local validation passes after this tightening.
 
 The paper reports 80.6% overall for GPT-4o mini with CoIn and 50.0% for GPT-4o mini standard prompting.
 
@@ -36,6 +37,7 @@ The paper reports 80.6% overall for GPT-4o mini with CoIn and 50.0% for GPT-4o m
 - Continuation audit found a parser gap for the extra backdoor split (`Bern(...)` root syntax and observed text ending in `occur`/`occurs`). The parser now handles that syntax with an abduction-action-prediction path while preserving the main alpha score contract.
 - Continuation audit found that the optional local-Qwen path would have overwritten `scoring/scores.json` with non-reference method names before running `validate.py --compare`. `scripts/run.sh` now validates the core reproduction first and writes optional local-Qwen results to `scoring/local_qwen_scores.json`.
 - The optional local-Qwen prompt comparison is intentionally excluded from `scoring/scores.json` because it is not part of the paper-reported reference table and did not improve over the standard local prompt on the bounded subset.
+- Default `scripts/evaluate.sh` discovers prediction artifacts under `outputs/`, but filters to methods listed in `scoring/reference.json` unless `--include-unreferenced` is passed to the Python evaluator for exploratory scoring.
 - A pre-existing root `README.md` device-file anomaly remains outside the reproduction artifacts; it is marked skip-worktree locally and does not affect the validated benchmark files.
 
 ## Deviations from Paper

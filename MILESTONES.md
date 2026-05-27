@@ -29,3 +29,8 @@
 - GPU test job `0327cc35-996` completed successfully with exit code 0.
 - The job revalidated the core reproduction in-container: 96.0% CoIn executor accuracy versus 48.9% random accuracy, with `python validate.py --compare` passing.
 - The optional 40-example local-Qwen comparison was neutral/negative: standard prompting reached 52.5% accuracy and CoIn prompting reached 50.0%, so `core_claim_plus` is not claimed.
+
+### [2026-05-27 20:23] - core_claim
+- Tightened the main evaluator so reproduced `scores.json` now includes the same balance and constraint metrics as `reference.json`: `min_type_accuracy`, `min_difficulty_accuracy`, and `valid_answer_percent`.
+- Changed default evaluation to discover prediction artifacts and filter to reference methods, keeping optional local-Qwen outputs out of the paper-aligned `scores.json`.
+- Local `python validate.py --compare` passes with the stricter score artifact; a CPU test job is being submitted to revalidate in-container.

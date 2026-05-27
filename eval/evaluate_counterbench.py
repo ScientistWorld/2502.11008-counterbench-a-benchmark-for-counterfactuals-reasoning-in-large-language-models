@@ -10,14 +10,14 @@ from pathlib import Path
 from data.counterbench import normalize_answer
 
 
-REFERENCE_METHOD_MAP = {
-    "coin_executor": "coin_gpt4o_mini",
-    "coin_gpt4o_mini": "coin_gpt4o_mini",
-    "random_baseline": "random",
-    "random": "random",
-    "standard_local_qwen": "standard_local_qwen",
-    "coin_local_qwen": "coin_local_qwen",
-}
+def reference_methods(path: Path) -> set[str]:
+    if not path.exists():
+        return set()
+    reference = json.loads(path.read_text())
+    methods = set()
+    for experiment in reference.get("experiments", {}).values():
+        methods.update(experiment.get("results", {}).keys())
+    return methods
 
 
 def read_predictions(path: Path) -> list[dict]:
@@ -34,6 +34,7 @@ def accuracy(rows: list[dict]) -> dict[str, float]:
     total = len(rows)
     correct = 0
     incomprehensible = 0
+    valid = 0
     by_type: dict[str, Counter] = defaultdict(Counter)
     by_diff: dict[int, Counter] = defaultdict(Counter)
     for row in rows:
@@ -42,21 +43,33 @@ def accuracy(rows: list[dict]) -> dict[str, float]:
         ok = pred == gold
         correct += int(ok)
         incomprehensible += int(pred == "incomprehensible")
+        valid += int(pred in {"yes", "no"})
         by_type[row["type"]][ok] += 1
         by_diff[int(row.get("difficulty", 0))][ok] += 1
 
     metrics = {
         "accuracy": 100.0 * correct / total,
         "coverage_percent": 100.0 * total / 1000.0,
+        "valid_answer_percent": 100.0 * valid / total,
     }
+    type_accuracies = []
     for typ in ["basic", "conditional", "joint", "nested"]:
         if typ in by_type:
             c = by_type[typ]
-            metrics[f"{typ}_accuracy"] = 100.0 * c[True] / sum(c.values())
+            acc = 100.0 * c[True] / sum(c.values())
+            metrics[f"{typ}_accuracy"] = acc
+            type_accuracies.append(acc)
+    if type_accuracies:
+        metrics["min_type_accuracy"] = min(type_accuracies)
+    difficulty_accuracies = []
     for diff in [5, 6, 7, 8, 9]:
         if diff in by_diff:
             c = by_diff[diff]
-            metrics[f"vars{diff}_accuracy"] = 100.0 * c[True] / sum(c.values())
+            acc = 100.0 * c[True] / sum(c.values())
+            metrics[f"vars{diff}_accuracy"] = acc
+            difficulty_accuracies.append(acc)
+    if difficulty_accuracies:
+        metrics["min_difficulty_accuracy"] = min(difficulty_accuracies)
     return metrics
 
 
@@ -64,7 +77,17 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("prediction_paths", nargs="+")
     parser.add_argument("--output", default="scoring/scores.json")
+    parser.add_argument("--reference", default="scoring/reference.json")
+    parser.add_argument(
+        "--include-unreferenced",
+        action="store_true",
+        help="Include methods absent from reference.json for exploratory scoring.",
+    )
     args = parser.parse_args()
+
+    allowed_methods = set()
+    if not args.include_unreferenced:
+        allowed_methods = reference_methods(Path(args.reference))
 
     results = {}
     difficulty_results = {}
@@ -73,14 +96,16 @@ def main() -> None:
         rows = read_predictions(path)
         if not rows:
             raise ValueError(f"No predictions in {pred_path}")
-        raw_name = rows[0].get("method") or path.parent.name
-        method = REFERENCE_METHOD_MAP.get(raw_name, raw_name)
+        method = rows[0].get("method") or path.parent.name
+        if allowed_methods and method not in allowed_methods:
+            continue
         metrics = accuracy(rows)
         main_metrics = {
             "accuracy": metrics["accuracy"],
             "coverage_percent": metrics["coverage_percent"],
+            "valid_answer_percent": metrics["valid_answer_percent"],
         }
-        for typ in ["basic", "conditional", "joint", "nested"]:
+        for typ in ["basic", "conditional", "joint", "nested", "min_type"]:
             key = f"{typ}_accuracy"
             if key in metrics:
                 main_metrics[key] = metrics[key]
@@ -93,10 +118,15 @@ def main() -> None:
                 "vars7_accuracy",
                 "vars8_accuracy",
                 "vars9_accuracy",
+                "min_difficulty_accuracy",
                 "coverage_percent",
+                "valid_answer_percent",
             ]
             if key in metrics
         }
+
+    if not results:
+        raise SystemExit("No prediction artifacts matched reference methods; use --include-unreferenced for exploratory scoring.")
 
     scores = {
         "experiments": {
