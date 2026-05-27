@@ -16,3 +16,7 @@
 ### [2026-05-27 19:38] - core_claim
 - Revalidated the current score artifact with `python validate.py --compare`; checks passed with 96.0% CoIn executor accuracy versus 48.9% random baseline.
 - Reduced the optional local-Qwen prompt comparison default to 40 examples so the submitted one-GPU test job is more likely to finish within the test-node limit.
+
+### [2026-05-27 19:39] - core_claim
+- Final audit confirmed the reusable environment, method code, baselines, evaluator, download script, scoring docs, and container setup are present.
+- The completed compute job `6065ff97-f08` is the authoritative validation run for the core claim.
