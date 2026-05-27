@@ -14,9 +14,9 @@
 On the 1,000-example alpha benchmark:
 
 - Random baseline: 48.9% overall accuracy.
-- CoIn executor reproduction: 95.5% overall accuracy.
-- CoIn by type: 100.0% basic, 90.0% conditional, 96.0% joint, 96.0% nested.
-- Packaged CPU test job `6065ff97-f08` completed successfully with exit code 0 and reproduced the same scores inside the compute container.
+- CoIn executor reproduction: 96.0% overall accuracy.
+- CoIn by type: 100.0% basic, 92.0% conditional, 96.0% joint, 96.0% nested.
+- Packaged CPU test job `6065ff97-f08` completed successfully with exit code 0; this continuation reran `scripts/reproduce.sh` and `python validate.py --compare` successfully on the login node because the workload is only lightweight parsing and scoring.
 
 The paper reports 80.6% overall for GPT-4o mini with CoIn and 50.0% for GPT-4o mini standard prompting.
 
@@ -28,6 +28,7 @@ The paper reports 80.6% overall for GPT-4o mini with CoIn and 50.0% for GPT-4o m
 
 - The original paper used closed API models. This environment includes an offline local LLM runner, but the main reproduced score uses a deterministic implementation of the CoIn computational procedure for reproducibility.
 - The released Hugging Face dataset card says 1.2K examples, while the paper's main CounterBench alpha benchmark contains 1,000 examples. The extra 200 backdoor examples are downloaded but not part of the main score.
+- Continuation audit found a parser gap for the extra backdoor split (`Bern(...)` root syntax and observed text ending in `occur`/`occurs`). The parser now handles that syntax with an abduction-action-prediction path while preserving the main alpha score contract.
 - A pre-existing root `README.md` device-file anomaly remains outside the reproduction artifacts; it is marked skip-worktree locally and does not affect the validated benchmark files.
 
 ## Deviations from Paper

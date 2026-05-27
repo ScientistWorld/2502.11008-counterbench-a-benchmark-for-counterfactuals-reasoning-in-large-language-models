@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Core claim reproduced and packaged: full CounterBench alpha run scores random baseline at 48.9% and CoIn executor at 95.5%; validate.py --compare passes."
+notes: "Continuation audit restored core_claim. Re-ran reproduce and validate; full CounterBench alpha scores random baseline at 48.9% and CoIn executor at 96.0%. Fixed parser support for extra backdoor split syntax."

@@ -6,16 +6,16 @@
           "coverage_percent": 100.0,
           "vars5_accuracy": 97.43589743589743,
           "vars6_accuracy": 95.1219512195122,
-          "vars7_accuracy": 97.43589743589743,
-          "vars8_accuracy": 92.6829268292683,
+          "vars7_accuracy": 97.5,
+          "vars8_accuracy": 95.0,
           "vars9_accuracy": 94.73684210526316
         },
         "random": {
           "coverage_percent": 100.0,
           "vars5_accuracy": 51.282051282051285,
           "vars6_accuracy": 49.75609756097561,
-          "vars7_accuracy": 49.23076923076923,
-          "vars8_accuracy": 46.34146341463415,
+          "vars7_accuracy": 49.5,
+          "vars8_accuracy": 46.0,
           "vars9_accuracy": 46.8421052631579
         }
       }
@@ -23,9 +23,9 @@
     "counterbench_by_type": {
       "results": {
         "coin_gpt4o_mini": {
-          "accuracy": 95.5,
+          "accuracy": 96.0,
           "basic_accuracy": 100.0,
-          "conditional_accuracy": 90.0,
+          "conditional_accuracy": 92.0,
           "coverage_percent": 100.0,
           "joint_accuracy": 96.0,
           "nested_accuracy": 96.0

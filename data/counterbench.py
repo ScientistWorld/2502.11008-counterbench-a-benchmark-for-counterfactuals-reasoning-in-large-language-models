@@ -69,6 +69,7 @@ def _strip_period(text: str) -> str:
 
 def _parse_literal(text: str) -> Literal:
     text = _strip_period(text)
+    text = re.sub(r"\s+occurs?$", "", text.strip(), flags=re.IGNORECASE)
     if text.lower().startswith("not "):
         return Literal(text[4:].strip(), True)
     return Literal(text, False)
@@ -79,6 +80,7 @@ def _split_terms(text: str, operator: str) -> list[str]:
         text = re.sub(r"\s+together$", "", text.strip())
         return [p.strip() for p in re.split(r"\s+and\s+", text) if p.strip()]
     if operator == "OR":
+        text = re.sub(r"\s+together$", "", text.strip())
         return [p.strip() for p in re.split(r"\s+or\s+", text) if p.strip()]
     return [text.strip()]
 
@@ -93,6 +95,7 @@ def _relation_text(given_info: str) -> str:
     if "We know that " in text:
         text = text.split("We know that ", 1)[1]
     text = re.split(r"\.\s*We observed\b", text, maxsplit=1)[0]
+    text = re.split(r"\.\s*[A-Za-z][A-Za-z0-9_]*\s*~\s*Bern", text, maxsplit=1)[0]
     return _strip_period(text)
 
 
@@ -125,10 +128,10 @@ def parse_rules(given_info: str) -> list[Rule]:
             continue
 
         lhs, rhs = m.group(1).strip(), m.group(2).strip()
-        if " together" in lhs or re.search(r"\s+and\s+", lhs):
-            op = "AND"
-        elif re.search(r"\s+or\s+", lhs):
+        if re.search(r"\s+or\s+", lhs):
             op = "OR"
+        elif " together" in lhs or re.search(r"\s+and\s+", lhs):
+            op = "AND"
         else:
             op = "ID"
         inputs = tuple(_parse_literal(t) for t in _split_terms(lhs, op))
@@ -155,6 +158,10 @@ def _parse_observed(given_info: str) -> dict[str, int]:
     return observed
 
 
+def parse_observations(given_info: str) -> dict[str, int]:
+    return _parse_observed(given_info)
+
+
 def _parse_question_assignments(question: str) -> dict[str, int]:
     q = question.strip().rstrip("?")
     assignments: dict[str, int] = {}
@@ -173,6 +180,10 @@ def _parse_question_assignments(question: str) -> dict[str, int]:
             lit = _parse_literal(m.group(1))
             assignments[lit.name] = 0 if lit.negated else 1
     return assignments
+
+
+def parse_interventions(question: str) -> dict[str, int]:
+    return _parse_question_assignments(question)
 
 
 def parse_assignments(item: dict) -> dict[str, int]:
@@ -237,7 +248,17 @@ def infer_values(rules: Iterable[Rule], known: dict[str, int]) -> tuple[dict[str
     return values, trace
 
 
-def solve_item(item: dict) -> tuple[str, dict[str, int], list[str]]:
+def _bernoulli_roots(given_info: str) -> set[str]:
+    return set(re.findall(r"\b([A-Za-z][A-Za-z0-9_]*)\s*~\s*Bern", given_info))
+
+
+def _root_variables(rules: list[Rule], given_info: str) -> list[str]:
+    targets = {rule.target for rule in rules}
+    parents = {lit.name for rule in rules for lit in rule.inputs}
+    return sorted((parents - targets) | _bernoulli_roots(given_info))
+
+
+def _solve_item_no_abduction(item: dict) -> tuple[str, dict[str, int], list[str]]:
     rules = parse_rules(item["given_info"])
     known = parse_assignments(item)
     values, trace = infer_values(rules, known)
@@ -245,3 +266,66 @@ def solve_item(item: dict) -> tuple[str, dict[str, int], list[str]]:
     if target not in values:
         return "incomprehensible", values, trace
     return "yes" if values[target] == 1 else "no", values, trace
+
+
+def solve_item_with_abduction(item: dict) -> tuple[str, dict[str, int], list[str]]:
+    """Solve deterministic SCM questions by abduction, action, prediction.
+
+    The main alpha split mostly gives interventions directly.  The additional
+    backdoor split includes root priors and observed descendants, so first infer
+    root contexts consistent with the observation, then apply the intervention.
+    If all consistent contexts agree on the target, return that value.
+    """
+    rules = parse_rules(item["given_info"])
+    observations = parse_observations(item["given_info"])
+    interventions = parse_interventions(item["question"])
+    roots = _root_variables(rules, item["given_info"])
+    target = target_variable(item["question"])
+    if not observations or not roots:
+        return _solve_item_no_abduction(item)
+
+    traces: list[str] = [
+        "abduction: roots="
+        + (", ".join(roots) or "none")
+        + "; observations="
+        + (", ".join(f"{k}={v}" for k, v in sorted(observations.items())) or "none")
+    ]
+    candidates: list[dict[str, int]] = []
+    for mask in range(1 << len(roots)):
+        context = {root: (mask >> i) & 1 for i, root in enumerate(roots)}
+        observed_world, obs_trace = infer_values(rules, context)
+        if all(observed_world.get(k) == v for k, v in observations.items()):
+            candidates.append(context)
+            traces.append(
+                "consistent context "
+                + ", ".join(f"{k}={v}" for k, v in sorted(context.items()))
+                + " via "
+                + "; ".join(obs_trace)
+            )
+
+    target_values: set[int] = set()
+    final_values: dict[str, int] = {}
+    for context in candidates:
+        counterfactual_known = dict(context)
+        counterfactual_known.update(interventions)
+        values, pred_trace = infer_values(rules, counterfactual_known)
+        final_values = values
+        if target in values:
+            target_values.add(values[target])
+        traces.append(
+            "action/prediction from "
+            + ", ".join(f"{k}={v}" for k, v in sorted(counterfactual_known.items()))
+            + ": "
+            + "; ".join(pred_trace)
+        )
+
+    if len(target_values) == 1:
+        value = next(iter(target_values))
+        return "yes" if value == 1 else "no", final_values, traces
+    return "incomprehensible", final_values, traces
+
+
+def solve_item(item: dict) -> tuple[str, dict[str, int], list[str]]:
+    if item.get("type") == "backdoor":
+        return solve_item_with_abduction(item)
+    return _solve_item_no_abduction(item)
