@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 0
-test: true
+test: false
 milestone: core_claim
-notes: "CPU test: rerun packaged reproduction, stricter score metrics, train/test scoring, and validate.py --compare in the container."
+notes: "Final verification passed; evaluator now scores against benchmark ground truth and workspace is ready for gym use."

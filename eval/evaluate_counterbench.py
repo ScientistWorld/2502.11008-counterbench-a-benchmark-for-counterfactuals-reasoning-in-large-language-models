@@ -7,7 +7,7 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from data.counterbench import normalize_answer
+from data.counterbench import load_alpha, normalize_answer, variable_count
 
 
 def reference_methods(path: Path) -> set[str]:
@@ -30,26 +30,48 @@ def read_predictions(path: Path) -> list[dict]:
     return rows
 
 
-def accuracy(rows: list[dict]) -> dict[str, float]:
-    total = len(rows)
+def benchmark_index() -> dict[str, dict]:
+    return {
+        str(item["question_id"]): {
+            "gold": item["answer"],
+            "type": item["type"],
+            "difficulty": variable_count(item),
+        }
+        for item in load_alpha()
+    }
+
+
+def accuracy(rows: list[dict], expected: dict[str, dict]) -> dict[str, float]:
+    rows_by_id = {}
+    for row in rows:
+        qid = str(row.get("question_id", ""))
+        if qid in rows_by_id:
+            raise ValueError(f"Duplicate prediction for question_id={qid!r}")
+        rows_by_id[qid] = row
+
+    total = len(expected)
     correct = 0
-    incomprehensible = 0
+    answered = 0
     valid = 0
     by_type: dict[str, Counter] = defaultdict(Counter)
     by_diff: dict[int, Counter] = defaultdict(Counter)
-    for row in rows:
-        pred = normalize_answer(row.get("prediction") or row.get("response"))
-        gold = normalize_answer(row.get("gold"))
-        ok = pred == gold
+
+    for qid, item in expected.items():
+        row = rows_by_id.get(qid)
+        ok = False
+        if row is not None:
+            answered += 1
+            pred = normalize_answer(row.get("prediction") or row.get("response"))
+            gold = normalize_answer(item["gold"])
+            valid += int(pred in {"yes", "no"})
+            ok = pred == gold
         correct += int(ok)
-        incomprehensible += int(pred == "incomprehensible")
-        valid += int(pred in {"yes", "no"})
-        by_type[row["type"]][ok] += 1
-        by_diff[int(row.get("difficulty", 0))][ok] += 1
+        by_type[item["type"]][ok] += 1
+        by_diff[int(item["difficulty"])][ok] += 1
 
     metrics = {
         "accuracy": 100.0 * correct / total,
-        "coverage_percent": 100.0 * total / 1000.0,
+        "coverage_percent": 100.0 * answered / total,
         "valid_answer_percent": 100.0 * valid / total,
     }
     type_accuracies = []
@@ -89,6 +111,7 @@ def main() -> None:
     if not args.include_unreferenced:
         allowed_methods = reference_methods(Path(args.reference))
 
+    expected = benchmark_index()
     results = {}
     difficulty_results = {}
     for pred_path in args.prediction_paths:
@@ -99,7 +122,7 @@ def main() -> None:
         method = rows[0].get("method") or path.parent.name
         if allowed_methods and method not in allowed_methods:
             continue
-        metrics = accuracy(rows)
+        metrics = accuracy(rows, expected)
         main_metrics = {
             "accuracy": metrics["accuracy"],
             "coverage_percent": metrics["coverage_percent"],

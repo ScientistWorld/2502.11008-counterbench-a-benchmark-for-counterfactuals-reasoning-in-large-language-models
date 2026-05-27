@@ -34,3 +34,7 @@
 - Tightened the main evaluator so reproduced `scores.json` now includes the same balance and constraint metrics as `reference.json`: `min_type_accuracy`, `min_difficulty_accuracy`, and `valid_answer_percent`.
 - Changed default evaluation to discover prediction artifacts and filter to reference methods, keeping optional local-Qwen outputs out of the paper-aligned `scores.json`.
 - Local `python validate.py --compare` passes with the stricter score artifact; a CPU test job is being submitted to revalidate in-container.
+
+### [2026-05-27 20:26] - core_claim
+- Final verification found and fixed a top-level evaluator weakness: `scripts/evaluate.sh` now scores against benchmark ground truth loaded from `data/`, not labels or metadata supplied by prediction artifacts.
+- Re-ran `scripts/evaluate.sh`, train/test evaluation, and `python validate.py --compare`; all checks pass with the paper-aligned `core_claim` score artifact intact.
