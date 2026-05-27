@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Final verification passed; evaluator now scores against benchmark ground truth and workspace is ready for gym use."
+notes: "Core CounterBench reproduction is validated and packaged. Re-ran reproduce/train/test evaluation and python validate.py --compare after removing generated .nv/job artifacts from git tracking."
