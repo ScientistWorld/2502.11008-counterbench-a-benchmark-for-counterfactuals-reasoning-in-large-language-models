@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: pending
+action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: ""
+notes: "Improvements: added valid-answer and worst-stratum train/test metrics, slice markers, and complete metric schema descriptions. Notes: deterministic complement split still leaks held-out IDs if the full alpha dataset and train splitter are visible."

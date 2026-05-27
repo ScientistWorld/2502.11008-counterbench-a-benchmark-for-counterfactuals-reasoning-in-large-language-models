@@ -95,6 +95,7 @@ def read_predictions(path: Path) -> tuple[str, dict[str, dict]]:
 def accuracy(rows_by_id: dict[str, dict], expected: dict[str, dict]) -> dict[str, float]:
     correct = 0
     answered = 0
+    valid = 0
     by_type: dict[str, Counter] = defaultdict(Counter)
     by_diff: dict[int, Counter] = defaultdict(Counter)
 
@@ -104,6 +105,7 @@ def accuracy(rows_by_id: dict[str, dict], expected: dict[str, dict]) -> dict[str
         if row is not None:
             answered += 1
             pred = normalize_answer(row.get("prediction") or row.get("response"))
+            valid += int(pred in {"yes", "no"})
             gold = normalize_answer(item["gold"])
             ok = pred == gold
         correct += int(ok)
@@ -114,15 +116,26 @@ def accuracy(rows_by_id: dict[str, dict], expected: dict[str, dict]) -> dict[str
     metrics = {
         "accuracy": 100.0 * correct / total,
         "coverage_percent": 100.0 * answered / total,
+        "valid_answer_percent": 100.0 * valid / total,
     }
+    type_accuracies = []
     for typ in ["basic", "conditional", "joint", "nested"]:
         if typ in by_type:
             c = by_type[typ]
-            metrics[f"{typ}_accuracy"] = 100.0 * c[True] / sum(c.values())
+            acc = 100.0 * c[True] / sum(c.values())
+            metrics[f"{typ}_accuracy"] = acc
+            type_accuracies.append(acc)
+    if type_accuracies:
+        metrics["min_type_accuracy"] = min(type_accuracies)
+    difficulty_accuracies = []
     for diff in [5, 6, 7, 8, 9]:
         if diff in by_diff:
             c = by_diff[diff]
-            metrics[f"vars{diff}_accuracy"] = 100.0 * c[True] / sum(c.values())
+            acc = 100.0 * c[True] / sum(c.values())
+            metrics[f"vars{diff}_accuracy"] = acc
+            difficulty_accuracies.append(acc)
+    if difficulty_accuracies:
+        metrics["min_difficulty_accuracy"] = min(difficulty_accuracies)
     return metrics
 
 
@@ -143,10 +156,12 @@ def main() -> None:
             for key in [
                 "accuracy",
                 "coverage_percent",
+                "valid_answer_percent",
                 "basic_accuracy",
                 "conditional_accuracy",
                 "joint_accuracy",
                 "nested_accuracy",
+                "min_type_accuracy",
             ]
             if key in metrics
         }
@@ -158,12 +173,15 @@ def main() -> None:
                 "vars7_accuracy",
                 "vars8_accuracy",
                 "vars9_accuracy",
+                "min_difficulty_accuracy",
                 "coverage_percent",
+                "valid_answer_percent",
             ]
             if key in metrics
         }
 
     scores = {
+        "slice": SLICE,
         "experiments": {
             "counterbench_by_type": {"results": results},
             "counterbench_by_difficulty": {"results": difficulty_results},
