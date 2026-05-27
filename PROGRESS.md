@@ -8,7 +8,7 @@
 - Implemented an offline local-model CoIn prompt runner in `method/coin_llm.py`.
 - Implemented a deterministic random baseline, a standard-prompt local Qwen baseline, and a method-agnostic evaluator.
 - `scripts/reproduce.sh` runs the random baseline, runs the proposed method, evaluates both, and writes `scoring/scores.json`.
-- `scripts/run.sh` now also runs a bounded local-Qwen standard-vs-CoIn prompt comparison on a GPU test node.
+- `scripts/run.sh` now also runs a bounded local-Qwen standard-vs-CoIn prompt comparison on a GPU test node. The default bound is 40 examples and can be overridden with `LOCAL_LLM_LIMIT`.
 
 ## Results
 
@@ -18,7 +18,7 @@ On the 1,000-example alpha benchmark after the latest local lightweight rerun:
 - CoIn executor reproduction: 96.0% overall accuracy.
 - CoIn by type: 100.0% basic, 92.0% conditional, 96.0% joint, 96.0% nested.
 - Packaged CPU test job `6065ff97-f08` completed successfully with exit code 0. It reproduced the same core claim in the container, with 95.5% executor accuracy and 48.9% random-baseline accuracy.
-- The local-Qwen prompt path is being submitted as an additional validation axis; it does not replace the validated executor score.
+- The local-Qwen prompt path is being submitted as an additional validation axis; it does not replace the validated executor score. It is bounded to 40 examples by default for the one-hour GPU test queue.
 
 The paper reports 80.6% overall for GPT-4o mini with CoIn and 50.0% for GPT-4o mini standard prompting.
 

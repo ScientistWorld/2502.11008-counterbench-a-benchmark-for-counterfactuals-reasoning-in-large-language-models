@@ -12,3 +12,7 @@
 ### [2026-05-27 19:33] - core_claim
 - Moved CoIn inference/search/backtracking out of `data/` into `method/coin_search.py` so shared data code no longer exposes the solution algorithm.
 - Added a standard-prompt local Qwen baseline for the next GPU validation job, paired with the existing local CoIn prompt runner.
+
+### [2026-05-27 19:38] - core_claim
+- Revalidated the current score artifact with `python validate.py --compare`; checks passed with 96.0% CoIn executor accuracy versus 48.9% random baseline.
+- Reduced the optional local-Qwen prompt comparison default to 40 examples so the submitted one-GPU test job is more likely to finish within the test-node limit.

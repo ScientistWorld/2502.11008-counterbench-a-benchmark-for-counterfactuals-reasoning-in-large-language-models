@@ -13,7 +13,9 @@ set -euo pipefail
 
 cd /home/user
 
-limit="${LOCAL_LLM_LIMIT:-100}"
+# Keep the optional local-LLM prompt comparison short enough for 1-hour
+# GPU test nodes; full executor reproduction still covers all 1,000 examples.
+limit="${LOCAL_LLM_LIMIT:-40}"
 
 bash scripts/reproduce.sh
 python -m baseline.standard_llm --limit "$limit" --output-dir outputs/standard_llm

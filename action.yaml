@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim
-notes: "Resubmit the validated CounterBench reproduction and bounded local-Qwen standard-vs-CoIn prompt comparison; offline data/model assets are present."
+notes: "Run full validated CounterBench reproduction plus a 40-example local-Qwen standard-vs-CoIn prompt comparison; offline data/model assets are present."
