@@ -20,3 +20,7 @@
 ### [2026-05-27 19:39] - core_claim
 - Final audit confirmed the reusable environment, method code, baselines, evaluator, download script, scoring docs, and container setup are present.
 - The completed compute job `6065ff97-f08` is the authoritative validation run for the core claim.
+
+### [2026-05-27 19:57] - core_claim
+- Continuation audit restored `core_claim`: the implementation matches CoIn's extraction, iterative inference, backtracking, and reassessment steps; evaluation remains method-independent.
+- Fixed `scripts/run.sh` so optional local-Qwen prompt scores are written to `scoring/local_qwen_scores.json` instead of overwriting the paper-aligned `scoring/scores.json` before validation.

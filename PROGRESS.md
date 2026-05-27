@@ -8,7 +8,7 @@
 - Implemented an offline local-model CoIn prompt runner in `method/coin_llm.py`.
 - Implemented a deterministic random baseline, a standard-prompt local Qwen baseline, and a method-agnostic evaluator.
 - `scripts/reproduce.sh` runs the random baseline, runs the proposed method, evaluates both, and writes `scoring/scores.json`.
-- `scripts/run.sh` can also run a bounded local-Qwen standard-vs-CoIn prompt comparison. The default bound is 40 examples and can be overridden with `LOCAL_LLM_LIMIT`.
+- `scripts/run.sh` can also run a bounded local-Qwen standard-vs-CoIn prompt comparison. The default bound is 40 examples and can be overridden with `LOCAL_LLM_LIMIT`. This optional comparison writes `scoring/local_qwen_scores.json`; the paper-aligned `scoring/scores.json` remains reserved for validated reference methods.
 
 ## Results
 
@@ -24,7 +24,7 @@ The paper reports 80.6% overall for GPT-4o mini with CoIn and 50.0% for GPT-4o m
 
 ## Remaining
 
-- Optional future extension: run and analyze the local-Qwen standard-vs-CoIn prompt comparison. If CoIn improves the local LLM over standard prompting, record it as `core_claim_plus`; if not, keep it as a documented negative result and preserve the executor-based core reproduction.
+- Submitted extension: run and analyze the local-Qwen standard-vs-CoIn prompt comparison. If CoIn improves the local LLM over standard prompting, record it as `core_claim_plus`; if not, keep it as a documented negative result and preserve the executor-based core reproduction.
 - Higher milestones would require reproducing additional paper axes, such as multiple closed/API LLMs or CLADDER generalization. Those are outside the core packaged claim because paid APIs are disallowed and the main reusable benchmark already validates the central CounterBench result.
 
 ## Issues
@@ -33,6 +33,7 @@ The paper reports 80.6% overall for GPT-4o mini with CoIn and 50.0% for GPT-4o m
 - The executor is labeled against the GPT-4o mini reference group for automated comparison, but it is not a GPT-4o mini API call. It is an executable implementation of the CoIn search/backtracking computation. The local Qwen scripts provide an API-free prompt-based comparison.
 - The released Hugging Face dataset card says 1.2K examples, while the paper's main CounterBench alpha benchmark contains 1,000 examples. The extra 200 backdoor examples are downloaded but not part of the main score.
 - Continuation audit found a parser gap for the extra backdoor split (`Bern(...)` root syntax and observed text ending in `occur`/`occurs`). The parser now handles that syntax with an abduction-action-prediction path while preserving the main alpha score contract.
+- Continuation audit found that the optional local-Qwen path would have overwritten `scoring/scores.json` with non-reference method names before running `validate.py --compare`. `scripts/run.sh` now validates the core reproduction first and writes optional local-Qwen results to `scoring/local_qwen_scores.json`.
 - A pre-existing root `README.md` device-file anomaly remains outside the reproduction artifacts; it is marked skip-worktree locally and does not affect the validated benchmark files.
 
 ## Deviations from Paper

@@ -18,11 +18,13 @@ cd /home/user
 limit="${LOCAL_LLM_LIMIT:-40}"
 
 bash scripts/reproduce.sh
+python validate.py --compare
+
 python -m baseline.standard_llm --limit "$limit" --output-dir outputs/standard_llm
 python -m method.coin_llm --limit "$limit" --output-dir outputs/coin_llm
-bash scripts/evaluate.sh \
+python -m eval.evaluate_counterbench \
+  --output scoring/local_qwen_scores.json \
   outputs/random_baseline/predictions.jsonl \
   outputs/coin_executor/predictions.jsonl \
   outputs/standard_llm/predictions.jsonl \
   outputs/coin_llm/predictions.jsonl
-python validate.py --compare
