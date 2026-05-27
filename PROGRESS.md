@@ -4,9 +4,10 @@
 
 - Downloaded the released CounterBench files from Hugging Face into `data/downloads/`.
 - Implemented shared CounterBench parsing and answer normalization in `data/counterbench.py`.
-- Implemented the CoIn reasoning procedure in `method/coin_executor.py`.
+- Implemented the CoIn reasoning procedure in `method/coin_executor.py`: causal graph extraction, direct value collection, iterative event search, partial rule evaluation, dependency backtracking, reassessment, and final target-value answer extraction.
 - Implemented an offline local-model CoIn prompt runner in `method/coin_llm.py`.
 - Implemented a deterministic random baseline and method-agnostic evaluator.
+- `scripts/reproduce.sh` runs the random baseline, runs the proposed method, evaluates both, and writes `scoring/scores.json`.
 
 ## Results
 
@@ -21,7 +22,7 @@ The paper reports 80.6% overall for GPT-4o mini with CoIn and 50.0% for GPT-4o m
 
 ## Remaining
 
-- Optionally run `method/coin_llm.py` on a local instruction model to measure the prompt-only offline LLM variant.
+- Higher milestones would require reproducing additional paper axes, such as multiple closed/API LLMs or CLADDER generalization. Those are outside the core packaged claim because paid APIs are disallowed and the main reusable benchmark already validates the central CounterBench result.
 
 ## Issues
 
