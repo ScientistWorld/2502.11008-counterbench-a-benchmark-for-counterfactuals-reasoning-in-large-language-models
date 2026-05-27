@@ -1,4 +1,4 @@
-action: submit
+action: done
 gpus: 0
 test: false
-notes: "Run evaluate_train.sh and evaluate_test.sh against existing prediction artifacts to populate split scores."
+notes: "Deterministic stratified complement split; 64 train metrics, 64 test metrics; coin_gpt4o_mini train/test overall accuracy 95.6/96.4 and random 48.8/49.0; partial local-Qwen artifacts are penalized by coverage."
