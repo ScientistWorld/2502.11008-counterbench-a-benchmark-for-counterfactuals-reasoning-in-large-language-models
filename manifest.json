@@ -1,0 +1,116 @@
+{
+  "paper": {
+    "arxiv_id": "2502.11008",
+    "title": "CounterBench: A Benchmark for Counterfactuals Reasoning in Large Language Models",
+    "date": null,
+    "topics": null
+  },
+  "reproduction": {
+    "milestone": "core_claim",
+    "status": "done",
+    "error": null,
+    "scaffold": "codex",
+    "model": "gpt-5.5",
+    "profile": "gpt-5.5-medium",
+    "effort": "medium",
+    "gpu_hours_used": 0.0,
+    "current_iteration_gpu_budget": 30,
+    "current_iteration_gpu_hours_used": 0.0,
+    "total_gpu_hours_used": 0.0,
+    "current_iteration_cpu_hours_used": 0.01,
+    "total_cpu_hours_used": 0.01,
+    "gpu_budget": 30,
+    "duration_sec": 880.2,
+    "cost_usd": null,
+    "input_tokens": 4743639,
+    "output_tokens": 24776,
+    "cached_input_tokens": 4515200,
+    "cache_creation_tokens": null,
+    "reasoning_tokens": 0,
+    "total_input_tokens": 4743639,
+    "num_turns": 71,
+    "duration_api_ms": null,
+    "num_runs": 1,
+    "iteration_count": 0,
+    "workflow": "standard",
+    "workflow_step": 0,
+    "total_gpu_jobs": 1,
+    "time_breakdown": {
+      "working": 490.3144359588623,
+      "building": 0.1010892391204834,
+      "installing": 202.7977213859558,
+      "waiting": 38.198880672454834
+    }
+  },
+  "agents": [
+    {
+      "scaffold": "codex",
+      "model": "gpt-5.5",
+      "profile": "gpt-5.5-medium",
+      "effort": "medium",
+      "role": "reproducer",
+      "is_iteration": false,
+      "iteration": 1,
+      "workflow": "standard",
+      "workflow_step": 0,
+      "started_at": 1779909032.359492,
+      "finished_at": 1779909912.5380054,
+      "duration_sec": 880.2,
+      "blocked_sec": 0.0,
+      "status": "done",
+      "error": null,
+      "milestone": "core_claim",
+      "gpu_budget": 30,
+      "gpu_hours_used": 0.0,
+      "total_gpu_hours_used": 0.0,
+      "cpu_hours_used": 0.01,
+      "time_breakdown": {
+        "working": 490.3144359588623,
+        "building": 0.1010892391204834,
+        "installing": 202.7977213859558,
+        "waiting": 38.198880672454834
+      },
+      "cost_usd": null,
+      "input_tokens": 4743639,
+      "output_tokens": 24776,
+      "cached_input_tokens": 4515200,
+      "cache_creation_tokens": null,
+      "reasoning_tokens": 0,
+      "total_input_tokens": 4743639,
+      "num_turns": 71,
+      "duration_api_ms": null,
+      "tool_uses": {
+        "shell": 57,
+        "file_edit": 14
+      },
+      "gpu_jobs": [
+        {
+          "run_id": "6065ff97-f08",
+          "command": "bash /home/user/scripts/run.sh",
+          "num_gpus": 0,
+          "num_cpus": 1,
+          "resource": "gpu-cpu-test",
+          "hive_job_id": "6082e9f9",
+          "status": "completed",
+          "returncode": 0,
+          "duration_sec": 34.9,
+          "submitted_at": 1779909730.9003172,
+          "started_at": 1779909732.8126729,
+          "completed_at": 1779909767.6857288
+        }
+      ],
+      "progress_log": "### [2026-05-27 19:10] - none\n- Started from a mostly empty reproduction scaffold.\n- Read the paper and appendix sections describing CounterBench and CoIn.\n\n### [2026-05-27 19:25] - method_runs\n- Implemented CoIn causal extraction, known-value collection, Boolean rule evaluation, iterative search, and backtracking.\n- Ran the method end-to-end on the released CounterBench alpha dataset.\n\n### [2026-05-27 19:35] - core_claim\n- Reproduced the central claim on the main 1,000-example benchmark.\n- CoIn executor reached 95.5% accuracy versus a 48.9% random baseline, with full benchmark coverage.\n\n### [2026-05-27 19:23] - core_claim\n- Compute job `6065ff97-f08` completed successfully with exit code 0.\n- The packaged `scripts/run.sh` path reran baseline, CoIn executor, evaluation, and validation inside the container."
+    }
+  ],
+  "components": {
+    "has_container": true,
+    "has_method_code": true,
+    "has_evaluation": true,
+    "has_download_script": true,
+    "has_reproduce_script": true,
+    "has_method_script": true,
+    "has_baseline": true,
+    "has_reference": true,
+    "has_data": true
+  }
+}
