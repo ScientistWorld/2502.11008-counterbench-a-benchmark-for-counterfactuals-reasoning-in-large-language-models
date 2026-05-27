@@ -38,3 +38,7 @@
 ### [2026-05-27 20:26] - core_claim
 - Final verification found and fixed a top-level evaluator weakness: `scripts/evaluate.sh` now scores against benchmark ground truth loaded from `data/`, not labels or metadata supplied by prediction artifacts.
 - Re-ran `scripts/evaluate.sh`, train/test evaluation, and `python validate.py --compare`; all checks pass with the paper-aligned `core_claim` score artifact intact.
+
+### [2026-05-27 20:28] - core_claim
+- Removed tracked generated CUDA cache and job-log artifacts from version control and added explicit ignore rules for `.nv/` and `jobs/`.
+- Re-ran `scripts/reproduce.sh`, train/test evaluation, and `python validate.py --compare`; all checks pass with the same 96.0% CoIn executor accuracy versus 48.9% random baseline.

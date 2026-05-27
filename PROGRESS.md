@@ -22,6 +22,7 @@ On the 1,000-example alpha benchmark after the latest validated container run:
 - Optional local-Qwen prompt result on the first 40 examples: standard prompting reached 52.5% accuracy and the CoIn prompt runner reached 50.0% accuracy. This is preserved in `scoring/local_qwen_scores.json` as a negative/neutral extension result and does not support a `core_claim_plus` milestone.
 - The main `scoring/scores.json` now reports the same benefit, balance, and constraint metrics as `scoring/reference.json`: per-type and per-difficulty accuracy, worst-slice accuracy, coverage, and valid-answer rate. Local validation passes after this tightening.
 - Final verification hardened the top-level evaluator to load gold labels, query types, and difficulty from the benchmark data rather than trusting prediction rows. Missing question IDs are counted as incorrect, so partial submissions cannot inflate accuracy.
+- Repository hygiene was tightened after final validation: generated CUDA compute-cache files and scheduler job logs were removed from git tracking and ignored. A fresh local reproduction and validation pass still reports 96.0% CoIn executor accuracy versus 48.9% random baseline.
 
 The paper reports 80.6% overall for GPT-4o mini with CoIn and 50.0% for GPT-4o mini standard prompting.
 
