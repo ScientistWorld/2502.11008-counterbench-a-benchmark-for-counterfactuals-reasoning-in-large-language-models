@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: pending
+action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: ""
+notes: "Stratified 500/500 CounterBench alpha train/test split by type and graph size; existing 2 experiments and metric sets scored on both slices; scripts written, scores produced later."
