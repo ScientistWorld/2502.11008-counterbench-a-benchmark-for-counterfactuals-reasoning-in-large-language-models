@@ -1,0 +1,93 @@
+{
+  "experiments": {
+    "counterbench_by_difficulty": {
+      "results": {
+        "coin_gpt4o_mini": {
+          "coverage_percent": 100.0,
+          "min_difficulty_accuracy": 92.0,
+          "valid_answer_percent": 100.0,
+          "vars5_accuracy": 98.0,
+          "vars6_accuracy": 98.0,
+          "vars7_accuracy": 96.0,
+          "vars8_accuracy": 94.0,
+          "vars9_accuracy": 92.0
+        },
+        "coin_local_qwen": {
+          "coverage_percent": 4.2,
+          "min_difficulty_accuracy": 0.0,
+          "valid_answer_percent": 4.2,
+          "vars5_accuracy": 9.0,
+          "vars6_accuracy": 0.0,
+          "vars7_accuracy": 0.0,
+          "vars8_accuracy": 0.0,
+          "vars9_accuracy": 0.0
+        },
+        "random": {
+          "coverage_percent": 100.0,
+          "min_difficulty_accuracy": 47.0,
+          "valid_answer_percent": 100.0,
+          "vars5_accuracy": 49.0,
+          "vars6_accuracy": 54.0,
+          "vars7_accuracy": 47.0,
+          "vars8_accuracy": 47.0,
+          "vars9_accuracy": 47.0
+        },
+        "standard_local_qwen": {
+          "coverage_percent": 4.2,
+          "min_difficulty_accuracy": 0.0,
+          "valid_answer_percent": 4.0,
+          "vars5_accuracy": 10.0,
+          "vars6_accuracy": 0.0,
+          "vars7_accuracy": 0.0,
+          "vars8_accuracy": 0.0,
+          "vars9_accuracy": 0.0
+        }
+      }
+    },
+    "counterbench_by_type": {
+      "results": {
+        "coin_gpt4o_mini": {
+          "accuracy": 95.6,
+          "basic_accuracy": 100.0,
+          "conditional_accuracy": 91.2,
+          "coverage_percent": 100.0,
+          "joint_accuracy": 95.2,
+          "min_type_accuracy": 91.2,
+          "nested_accuracy": 96.0,
+          "valid_answer_percent": 100.0
+        },
+        "coin_local_qwen": {
+          "accuracy": 1.8,
+          "basic_accuracy": 7.2,
+          "conditional_accuracy": 0.0,
+          "coverage_percent": 4.2,
+          "joint_accuracy": 0.0,
+          "min_type_accuracy": 0.0,
+          "nested_accuracy": 0.0,
+          "valid_answer_percent": 4.2
+        },
+        "random": {
+          "accuracy": 48.8,
+          "basic_accuracy": 47.2,
+          "conditional_accuracy": 51.2,
+          "coverage_percent": 100.0,
+          "joint_accuracy": 50.4,
+          "min_type_accuracy": 46.4,
+          "nested_accuracy": 46.4,
+          "valid_answer_percent": 100.0
+        },
+        "standard_local_qwen": {
+          "accuracy": 2.0,
+          "basic_accuracy": 7.2,
+          "conditional_accuracy": 0.8,
+          "coverage_percent": 4.2,
+          "joint_accuracy": 0.0,
+          "min_type_accuracy": 0.0,
+          "nested_accuracy": 0.0,
+          "valid_answer_percent": 4.0
+        }
+      }
+    }
+  },
+  "slice": "train"
+}
