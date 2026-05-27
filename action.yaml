@@ -27,8 +27,8 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: submit
+action: done
 gpus: 0
-test: true
+test: false
 milestone: core_claim
-notes: "CPU test job to verify packaged CounterBench reproduction: run baseline, CoIn executor, evaluate scores, and validate comparison."
+notes: "Packaged reproduction verified by compute job 6065ff97-f08. CoIn executor scored 95.5% accuracy vs 48.9% random baseline with full coverage; validation passed."

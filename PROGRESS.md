@@ -15,18 +15,19 @@ On the 1,000-example alpha benchmark:
 - Random baseline: 48.9% overall accuracy.
 - CoIn executor reproduction: 95.5% overall accuracy.
 - CoIn by type: 100.0% basic, 90.0% conditional, 96.0% joint, 96.0% nested.
+- Packaged CPU test job `6065ff97-f08` completed successfully with exit code 0 and reproduced the same scores inside the compute container.
 
 The paper reports 80.6% overall for GPT-4o mini with CoIn and 50.0% for GPT-4o mini standard prompting.
 
 ## Remaining
 
-- Run the packaged `scripts/run.sh` path in the compute container.
 - Optionally run `method/coin_llm.py` on a local instruction model to measure the prompt-only offline LLM variant.
 
 ## Issues
 
 - The original paper used closed API models. This environment includes an offline local LLM runner, but the main reproduced score uses a deterministic implementation of the CoIn computational procedure for reproducibility.
 - The released Hugging Face dataset card says 1.2K examples, while the paper's main CounterBench alpha benchmark contains 1,000 examples. The extra 200 backdoor examples are downloaded but not part of the main score.
+- A pre-existing root `README.md` device-file anomaly remains outside the reproduction artifacts; it is marked skip-worktree locally and does not affect the validated benchmark files.
 
 ## Deviations from Paper
 
