@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Deterministic stratified complement split; 32 train metrics, 32 test metrics; split scores contain only reference methods from scores.json; validation passes."
+notes: "Hardened download.sh so public CounterBench/Qwen fetches restore data/downloads without shared-cache symlinks; validation passes."

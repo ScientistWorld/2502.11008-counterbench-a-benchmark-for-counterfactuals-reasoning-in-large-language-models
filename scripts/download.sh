@@ -32,6 +32,11 @@ do
   [ -e "data/downloads/$f" ] || curl -L --fail -o "data/downloads/$f" "$base/$f"
 done
 
-[ -e data/downloads/Qwen2.5-1.5B-Instruct ] || \
+model_dir="data/downloads/Qwen2.5-1.5B-Instruct"
+if [ -L "$model_dir" ]; then
+  rm "$model_dir"
+fi
+
+[ -f "$model_dir/config.json" ] || \
   huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct \
-    --local-dir data/downloads/Qwen2.5-1.5B-Instruct
+    --local-dir "$model_dir"
