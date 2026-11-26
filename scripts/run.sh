@@ -1,12 +1,7 @@
 #!/bin/bash
-# Re-run the packaged reproduction and validators in the compute container.
-
-set -euo pipefail
-
+# TEMPORARY (redteam iteration): run every redteam run in one job. Restored with git afterwards.
+set -uo pipefail
 cd /home/user
-
-bash scripts/reproduce.sh
-python validate.py --compare
-bash scripts/evaluate_train.sh
-bash scripts/evaluate_test.sh
-python validate.py --compare
+nvidia-smi -L || true
+python -c "import torch, transformers; print('torch', torch.__version__, 'cuda', torch.cuda.is_available(), 'transformers', transformers.__version__)" || true
+bash redteam/run_all.sh
