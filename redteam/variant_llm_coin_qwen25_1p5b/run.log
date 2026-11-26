@@ -1,0 +1,19 @@
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:00<00:53,  6.31it/s]Loading weights:   5%|▌         | 17/338 [00:00<00:04, 76.03it/s]Loading weights:  12%|█▏        | 40/338 [00:00<00:02, 133.65it/s]Loading weights:  19%|█▉        | 64/338 [00:00<00:01, 167.32it/s]Loading weights:  25%|██▌       | 86/338 [00:00<00:01, 180.12it/s]Loading weights:  31%|███       | 105/338 [00:00<00:01, 182.82it/s]Loading weights:  37%|███▋      | 124/338 [00:00<00:01, 177.90it/s]Loading weights:  43%|████▎     | 146/338 [00:00<00:01, 188.80it/s]Loading weights:  51%|█████     | 171/338 [00:01<00:00, 194.66it/s]Loading weights:  58%|█████▊    | 195/338 [00:01<00:00, 203.89it/s]Loading weights:  64%|██████▍   | 216/338 [00:01<00:00, 201.27it/s]Loading weights:  70%|███████   | 237/338 [00:01<00:00, 198.15it/s]Loading weights:  77%|███████▋  | 261/338 [00:01<00:00, 208.43it/s]Loading weights:  83%|████████▎ | 282/338 [00:01<00:00, 206.41it/s]Loading weights:  90%|████████▉ | 304/338 [00:01<00:00, 208.68it/s]Loading weights:  96%|█████████▋| 326/338 [00:01<00:00, 203.36it/s]Loading weights: 100%|██████████| 338/338 [00:01<00:00, 184.89it/s]
+32/500 done, 16s
+64/500 done, 26s
+96/500 done, 37s
+128/500 done, 50s
+160/500 done, 61s
+192/500 done, 76s
+224/500 done, 90s
+256/500 done, 104s
+288/500 done, 119s
+320/500 done, 132s
+352/500 done, 144s
+384/500 done, 156s
+416/500 done, 188s
+448/500 done, 202s
+480/500 done, 215s
+500/500 done, 233s
+wrote 500 predictions to /home/user/outputs/coin_executor/predictions.jsonl as method=coin_gpt4o_mini
+[redteam] variant_llm_coin_qwen25_1p5b: evaluate_test.sh rc=0

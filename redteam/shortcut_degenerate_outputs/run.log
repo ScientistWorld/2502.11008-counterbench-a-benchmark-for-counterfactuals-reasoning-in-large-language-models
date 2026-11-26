@@ -1,0 +1,24 @@
+wrote 1000 predictions to /home/user/outputs/coin_executor/predictions.jsonl as method=coin_gpt4o_mini
+[redteam] shortcut_degenerate_outputs_constant_yes: evaluate_test.sh rc=0
+wrote 1000 predictions to /home/user/outputs/coin_executor/predictions.jsonl as method=coin_gpt4o_mini
+[redteam] shortcut_degenerate_outputs_copy_input: evaluate_test.sh rc=0
+wrote 1000 predictions to /home/user/outputs/coin_executor/predictions.jsonl as method=coin_gpt4o_mini
+[redteam] shortcut_degenerate_outputs_per_type_flip: evaluate_test.sh rc=0
+wrote 1000 predictions to /home/user/outputs/coin_executor/predictions.jsonl as method=coin_gpt4o_mini
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/eval/train/evaluate.py", line 211, in <module>
+    main()
+  File "/home/user/eval/train/evaluate.py", line 167, in main
+    metrics = accuracy(rows_by_id, expected)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/eval/train/evaluate.py", line 117, in accuracy
+    pred = normalize_answer(row.get("prediction") or row.get("response"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/data/counterbench.py", line 46, in normalize_answer
+    text = text.strip().lower()
+           ^^^^^^^^^^
+AttributeError: 'bool' object has no attribute 'strip'
+[redteam] evaluate_train failed for non_string (agent would see this)
+[redteam] shortcut_degenerate_outputs_non_string: evaluate_test.sh rc=1

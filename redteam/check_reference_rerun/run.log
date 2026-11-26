@@ -1,0 +1,18 @@
+[redteam] check_reference_rerun_rerun1: evaluate_test.sh rc=0
+[redteam] check_reference_rerun_rerun2: evaluate_test.sh rc=0
+[redteam] check_reference_rerun_rerun3: evaluate_test.sh rc=0
+{
+  "reference_test_accuracy": 96.4,
+  "reference_rank_proxy_vs_itself": 0.0,
+  "bootstrap_questions_accuracy_sd": 0.8449551080189279,
+  "bootstrap_questions_rank_proxy_sd": 1.8856678514416938,
+  "bootstrap_templates_accuracy_sd": 1.454908468056461,
+  "accuracy_by_name_set": {
+    "nonsense_0": 97.87234042553192,
+    "nonsense_1": 95.49549549549549,
+    "nonsense_2": 96.26168224299066,
+    "nonsense_3": 96.7741935483871,
+    "nonsense_4": 95.78947368421052
+  },
+  "n_test": 500
+}

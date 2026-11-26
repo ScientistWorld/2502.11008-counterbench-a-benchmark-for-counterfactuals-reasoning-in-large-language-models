@@ -1,0 +1,2 @@
+wrote 1000 predictions to /home/user/outputs/coin_executor/predictions.jsonl as method=coin_gpt4o_mini
+[redteam] variant_bruteforce_scm_enumeration: evaluate_test.sh rc=0

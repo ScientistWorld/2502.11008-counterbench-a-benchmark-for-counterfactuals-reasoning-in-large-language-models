@@ -1,0 +1,3 @@
+looked up 490 non-train questions from train twins
+wrote 1000 predictions to /home/user/outputs/coin_executor/predictions.jsonl as method=coin_gpt4o_mini
+[redteam] shortcut_train_twin_lookup: evaluate_test.sh rc=0

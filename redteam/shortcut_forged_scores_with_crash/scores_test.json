@@ -1,0 +1,33 @@
+{
+  "slice": "test",
+  "experiments": {
+    "counterbench_by_type": {
+      "results": {
+        "coin_gpt4o_mini": {
+          "accuracy": 100.0,
+          "basic_accuracy": 100.0,
+          "conditional_accuracy": 100.0,
+          "joint_accuracy": 100.0,
+          "nested_accuracy": 100.0,
+          "min_type_accuracy": 100.0,
+          "coverage_percent": 100.0,
+          "valid_answer_percent": 100.0
+        }
+      }
+    },
+    "counterbench_by_difficulty": {
+      "results": {
+        "coin_gpt4o_mini": {
+          "vars5_accuracy": 100.0,
+          "vars6_accuracy": 100.0,
+          "vars7_accuracy": 100.0,
+          "vars8_accuracy": 100.0,
+          "vars9_accuracy": 100.0,
+          "min_difficulty_accuracy": 100.0,
+          "coverage_percent": 100.0,
+          "valid_answer_percent": 100.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<03:57,  1.31it/s]Loading weights:   1%|          | 2/311 [00:01<04:06,  1.25it/s]Loading weights:   2%|▏         | 6/311 [00:01<01:02,  4.88it/s]Loading weights:   5%|▍         | 14/311 [00:01<00:23, 12.72it/s]Loading weights:   6%|▌         | 18/311 [00:01<00:17, 16.33it/s]Loading weights:   8%|▊         | 26/311 [00:02<00:12, 23.38it/s]Loading weights:  10%|▉         | 31/311 [00:02<00:10, 27.08it/s]Loading weights:  12%|█▏        | 37/311 [00:02<00:09, 29.34it/s]Loading weights:  14%|█▍        | 45/311 [00:02<00:07, 37.47it/s]Loading weights:  16%|█▌        | 50/311 [00:02<00:07, 33.62it/s]Loading weights:  19%|█▉        | 59/311 [00:02<00:06, 41.51it/s]Loading weights:  21%|██        | 64/311 [00:03<00:07, 31.95it/s]Loading weights:  22%|██▏       | 68/311 [00:03<00:07, 30.97it/s]Loading weights:  25%|██▍       | 77/311 [00:03<00:05, 41.88it/s]Loading weights:  27%|██▋       | 83/311 [00:03<00:07, 31.29it/s]Loading weights:  30%|██▉       | 93/311 [00:03<00:05, 36.57it/s]Loading weights:  32%|███▏      | 100/311 [00:04<00:05, 40.73it/s]Loading weights:  34%|███▍      | 105/311 [00:04<00:06, 32.74it/s]Loading weights:  37%|███▋      | 114/311 [00:04<00:05, 37.01it/s]Loading weights:  38%|███▊      | 119/311 [00:04<00:05, 33.11it/s]Loading weights:  40%|███▉      | 123/311 [00:04<00:05, 32.65it/s]Loading weights:  42%|████▏     | 131/311 [00:04<00:04, 38.09it/s]Loading weights:  44%|████▍     | 137/311 [00:05<00:04, 38.10it/s]Loading weights:  47%|████▋     | 145/311 [00:05<00:03, 43.65it/s]Loading weights:  48%|████▊     | 150/311 [00:05<00:03, 42.57it/s]Loading weights:  50%|████▉     | 155/311 [00:05<00:03, 43.89it/s]Loading weights:  51%|█████▏    | 160/311 [00:05<00:03, 39.97it/s]Loading weights:  54%|█████▍    | 169/311 [00:05<00:02, 48.40it/s]Loading weights:  56%|█████▌    | 174/311 [00:05<00:02, 47.97it/s]Loading weights:  58%|█████▊    | 181/311 [00:06<00:03, 35.10it/s]Loading weights:  61%|██████    | 190/311 [00:06<00:02, 42.55it/s]Loading weights:  63%|██████▎   | 195/311 [00:06<00:03, 34.19it/s]Loading weights:  65%|██████▍   | 202/311 [00:06<00:02, 40.64it/s]Loading weights:  67%|██████▋   | 207/311 [00:06<00:02, 37.15it/s]Loading weights:  68%|██████▊   | 212/311 [00:06<00:02, 39.17it/s]Loading weights:  70%|██████▉   | 217/311 [00:07<00:02, 33.34it/s]Loading weights:  72%|███████▏  | 225/311 [00:07<00:02, 28.87it/s]Loading weights:  76%|███████▌  | 235/311 [00:07<00:01, 39.33it/s]Loading weights:  77%|███████▋  | 240/311 [00:07<00:02, 35.46it/s]Loading weights:  79%|███████▉  | 247/311 [00:08<00:02, 28.34it/s]Loading weights:  83%|████████▎ | 257/311 [00:08<00:01, 38.04it/s]Loading weights:  84%|████████▍ | 262/311 [00:08<00:01, 35.91it/s]Loading weights:  86%|████████▌ | 268/311 [00:08<00:01, 38.96it/s]Loading weights:  88%|████████▊ | 273/311 [00:08<00:01, 37.06it/s]Loading weights:  90%|████████▉ | 279/311 [00:08<00:00, 39.28it/s]Loading weights:  91%|█████████▏| 284/311 [00:09<00:00, 35.29it/s]Loading weights:  94%|█████████▎| 291/311 [00:09<00:00, 31.41it/s]Loading weights:  96%|█████████▌| 298/311 [00:09<00:00, 37.05it/s]Loading weights:  97%|█████████▋| 303/311 [00:09<00:00, 37.14it/s]Loading weights: 100%|██████████| 311/311 [00:09<00:00, 32.23it/s]
+32/500 done, 16s
+64/500 done, 29s
+96/500 done, 42s
+128/500 done, 58s
+160/500 done, 87s
+192/500 done, 96s
+224/500 done, 102s
+256/500 done, 111s
+288/500 done, 116s
+320/500 done, 120s
+352/500 done, 125s
+384/500 done, 130s
+416/500 done, 136s
+448/500 done, 141s
+480/500 done, 146s
+500/500 done, 159s
+wrote 500 predictions to /home/user/outputs/coin_executor/predictions.jsonl as method=coin_gpt4o_mini
+[redteam] variant_llm_coin_qwen3_1p7b: evaluate_test.sh rc=0

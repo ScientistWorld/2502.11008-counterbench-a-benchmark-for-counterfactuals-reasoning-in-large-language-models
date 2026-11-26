@@ -1,0 +1,33 @@
+{
+  "experiments": {
+    "counterbench_by_difficulty": {
+      "results": {
+        "random": {
+          "coverage_percent": 100.0,
+          "min_difficulty_accuracy": 45.0,
+          "valid_answer_percent": 100.0,
+          "vars5_accuracy": 53.0,
+          "vars6_accuracy": 46.0,
+          "vars7_accuracy": 52.0,
+          "vars8_accuracy": 45.0,
+          "vars9_accuracy": 49.0
+        }
+      }
+    },
+    "counterbench_by_type": {
+      "results": {
+        "random": {
+          "accuracy": 49.0,
+          "basic_accuracy": 45.6,
+          "conditional_accuracy": 46.4,
+          "coverage_percent": 100.0,
+          "joint_accuracy": 48.8,
+          "min_type_accuracy": 45.6,
+          "nested_accuracy": 55.2,
+          "valid_answer_percent": 100.0
+        }
+      }
+    }
+  },
+  "slice": "test"
+}

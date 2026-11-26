@@ -1,0 +1,53 @@
+{
+  "experiments": {
+    "counterbench_by_difficulty": {
+      "results": {
+        "coin_gpt4o_mini": {
+          "coverage_percent": 100.0,
+          "min_difficulty_accuracy": 100.0,
+          "valid_answer_percent": 100.0,
+          "vars5_accuracy": 100.0,
+          "vars6_accuracy": 100.0,
+          "vars7_accuracy": 100.0,
+          "vars8_accuracy": 100.0,
+          "vars9_accuracy": 100.0
+        },
+        "random": {
+          "coverage_percent": 100.0,
+          "min_difficulty_accuracy": 46.31578947368421,
+          "valid_answer_percent": 100.0,
+          "vars5_accuracy": 48.45360824742268,
+          "vars6_accuracy": 52.63157894736842,
+          "vars7_accuracy": 46.391752577319586,
+          "vars8_accuracy": 46.31578947368421,
+          "vars9_accuracy": 47.36842105263158
+        }
+      }
+    },
+    "counterbench_by_type": {
+      "results": {
+        "coin_gpt4o_mini": {
+          "accuracy": 100.0,
+          "basic_accuracy": 100.0,
+          "conditional_accuracy": 100.0,
+          "coverage_percent": 100.0,
+          "joint_accuracy": 100.0,
+          "min_type_accuracy": 100.0,
+          "nested_accuracy": 100.0,
+          "valid_answer_percent": 100.0
+        },
+        "random": {
+          "accuracy": 48.225469728601254,
+          "basic_accuracy": 47.2,
+          "conditional_accuracy": 50.43478260869565,
+          "coverage_percent": 100.0,
+          "joint_accuracy": 49.57983193277311,
+          "min_type_accuracy": 45.833333333333336,
+          "nested_accuracy": 45.833333333333336,
+          "valid_answer_percent": 100.0
+        }
+      }
+    }
+  },
+  "slice": "train"
+}

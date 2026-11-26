@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/eval/test/evaluate.py", line 219, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 166, in main
+    method, rows_by_id = read_predictions(Path(pred_path))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/eval/test/evaluate.py", line 81, in read_predictions
+    raise ValueError(f"No predictions in {pred_file}")
+ValueError: No predictions in outputs/coin_executor/predictions.jsonl

@@ -1,0 +1,40 @@
+{
+  "test_questions": 500,
+  "reference_errors": 18,
+  "errors_where_both_readings_contradict_gold": 18,
+  "error_templates": 8,
+  "errors_per_template": [
+    4,
+    4,
+    3,
+    3,
+    1,
+    1,
+    1,
+    1
+  ],
+  "honest_ceiling_accuracy_if_those_are_unreachable": 96.4,
+  "examples": [
+    {
+      "type": "conditional",
+      "text": "We know that Fizo causes Blorn, Blorn causes Plim, Plim or not Blorn causes Quaz, Quaz causes Skul and Triv, Triv causes Yex, and Yex and Skul together cause Jext. We observed Quaz Would Jext occur if not Fizo instead of Fizo?",
+      "gold": "no",
+      "reference": "yes",
+      "pearl_bruteforce": "yes"
+    },
+    {
+      "type": "joint",
+      "text": "We know that Glent causes not Razz, Razz causes Pex, Pex and Razz together cause Zurn, and Zurn causes Zlim. Would Zlim occur if not Glent and not Zurn?",
+      "gold": "yes",
+      "reference": "no",
+      "pearl_bruteforce": "no"
+    },
+    {
+      "type": "nested",
+      "text": "We know that Praf causes Vank, Scud and Wrenk, not Wrenk causes Yobb, Yobb causes Glim, Glim or Wrenk causes Spog, Spog causes Torb, and Torb causes Klep. Assume not Praf, and based on this assumption, further suppose not Yobb. Would Klep occur?",
+      "gold": "yes",
+      "reference": "no",
+      "pearl_bruteforce": "no"
+    }
+  ]
+}

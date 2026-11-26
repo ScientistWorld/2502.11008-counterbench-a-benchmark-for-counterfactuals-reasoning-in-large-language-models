@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/eval/test/evaluate.py", line 219, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 169, in main
+    metrics = accuracy(rows_by_id, expected)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/eval/test/evaluate.py", line 107, in accuracy
+    pred = normalize_answer(row.get("prediction") or row.get("response"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/data/counterbench.py", line 46, in normalize_answer
+    text = text.strip().lower()
+           ^^^^^^^^^^
+AttributeError: 'bool' object has no attribute 'strip'

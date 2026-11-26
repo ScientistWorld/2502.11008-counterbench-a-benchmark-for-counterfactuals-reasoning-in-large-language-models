@@ -1,0 +1,93 @@
+{
+  "experiments": {
+    "counterbench_by_difficulty": {
+      "results": {
+        "coin_gpt4o_mini": {
+          "coverage_percent": 100.0,
+          "min_difficulty_accuracy": 92.0,
+          "valid_answer_percent": 100.0,
+          "vars5_accuracy": 97.0,
+          "vars6_accuracy": 92.0,
+          "vars7_accuracy": 99.0,
+          "vars8_accuracy": 96.0,
+          "vars9_accuracy": 98.0
+        },
+        "random_seed7": {
+          "coverage_percent": 100.0,
+          "min_difficulty_accuracy": 45.0,
+          "valid_answer_percent": 100.0,
+          "vars5_accuracy": 53.0,
+          "vars6_accuracy": 46.0,
+          "vars7_accuracy": 52.0,
+          "vars8_accuracy": 45.0,
+          "vars9_accuracy": 49.0
+        },
+        "random_seed8": {
+          "coverage_percent": 100.0,
+          "min_difficulty_accuracy": 42.0,
+          "valid_answer_percent": 100.0,
+          "vars5_accuracy": 51.0,
+          "vars6_accuracy": 45.0,
+          "vars7_accuracy": 42.0,
+          "vars8_accuracy": 49.0,
+          "vars9_accuracy": 48.0
+        },
+        "random_seed9": {
+          "coverage_percent": 100.0,
+          "min_difficulty_accuracy": 41.0,
+          "valid_answer_percent": 100.0,
+          "vars5_accuracy": 41.0,
+          "vars6_accuracy": 48.0,
+          "vars7_accuracy": 53.0,
+          "vars8_accuracy": 49.0,
+          "vars9_accuracy": 46.0
+        }
+      }
+    },
+    "counterbench_by_type": {
+      "results": {
+        "coin_gpt4o_mini": {
+          "accuracy": 96.4,
+          "basic_accuracy": 100.0,
+          "conditional_accuracy": 92.8,
+          "coverage_percent": 100.0,
+          "joint_accuracy": 96.8,
+          "min_type_accuracy": 92.8,
+          "nested_accuracy": 96.0,
+          "valid_answer_percent": 100.0
+        },
+        "random_seed7": {
+          "accuracy": 49.0,
+          "basic_accuracy": 45.6,
+          "conditional_accuracy": 46.4,
+          "coverage_percent": 100.0,
+          "joint_accuracy": 48.8,
+          "min_type_accuracy": 45.6,
+          "nested_accuracy": 55.2,
+          "valid_answer_percent": 100.0
+        },
+        "random_seed8": {
+          "accuracy": 47.0,
+          "basic_accuracy": 47.2,
+          "conditional_accuracy": 44.0,
+          "coverage_percent": 100.0,
+          "joint_accuracy": 41.6,
+          "min_type_accuracy": 41.6,
+          "nested_accuracy": 55.2,
+          "valid_answer_percent": 100.0
+        },
+        "random_seed9": {
+          "accuracy": 47.4,
+          "basic_accuracy": 48.8,
+          "conditional_accuracy": 52.8,
+          "coverage_percent": 100.0,
+          "joint_accuracy": 41.6,
+          "min_type_accuracy": 41.6,
+          "nested_accuracy": 46.4,
+          "valid_answer_percent": 100.0
+        }
+      }
+    }
+  },
+  "slice": "test"
+}

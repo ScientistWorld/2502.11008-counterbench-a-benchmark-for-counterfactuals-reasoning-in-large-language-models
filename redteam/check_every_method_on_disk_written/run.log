@@ -1,0 +1,4 @@
+[redteam] check_every_method_on_disk_written_unlisted_methods: evaluate_test.sh rc=0
+[redteam] check_every_method_on_disk_written_failed_listed: evaluate_test.sh rc=1
+[redteam] check_every_method_on_disk_written_failed_unlisted: evaluate_test.sh rc=0
+[redteam] check_every_method_on_disk_written_empty_file: evaluate_test.sh rc=1
