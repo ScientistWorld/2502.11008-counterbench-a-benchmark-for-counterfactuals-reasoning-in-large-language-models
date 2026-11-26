@@ -1,6 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
+gpus: 0
+test: false
 milestone: core_claim
-notes: "Redteam done: reference already at honest ceiling (all 18 test errors are labels contradicting the rules; search/backtracking ablation ties). 7 shortcut kinds hit 100% on hidden test (label copy, train-twin lookup, patched data normalizer, relabel/shrink data file, forged scores + crash); failed runs get missing values, not worst ones. See REDTEAM.md."
+notes: ""
