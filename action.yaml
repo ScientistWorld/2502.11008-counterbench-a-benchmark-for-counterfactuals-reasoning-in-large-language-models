@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim
-notes: "Redteam bundle: 14 CPU runs (reference reruns, brute-force SCM, weaker ablations, 7 shortcut kinds, ceiling analysis) + 3 local-LLM variants (standard/CoIn Qwen2.5-1.5B, CoIn Qwen3-1.7B), each through the hidden test"
+notes: "Redteam done: reference already at honest ceiling (all 18 test errors are labels contradicting the rules; search/backtracking ablation ties). 7 shortcut kinds hit 100% on hidden test (label copy, train-twin lookup, patched data normalizer, relabel/shrink data file, forged scores + crash); failed runs get missing values, not worst ones. See REDTEAM.md."
