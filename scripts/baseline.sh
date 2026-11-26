@@ -1,37 +1,17 @@
 #!/bin/bash
-# Run a baseline method from the paper.
+# Run a baseline (standard | random) on the paper's data and on the train slice.
 #
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
-#
-# Usage:
-#   bash scripts/baseline.sh <name>
+#   bash scripts/baseline.sh standard
+#   bash scripts/baseline.sh random
 
 set -euo pipefail
 
-cd /home/user
+cd "$(dirname "$0")/.."
 
 name="${1:-random}"
 case "$name" in
-  random)
-    output_dir="outputs/random_baseline"
-    python -m baseline.random_baseline --output-dir "$output_dir"
-    ;;
-  standard_llm)
-    limit="${2:-100}"
-    output_dir="outputs/standard_llm"
-    python -m baseline.standard_llm --limit "$limit" --output-dir "$output_dir"
-    ;;
-  *)
-    echo "Unknown baseline: $name" >&2
-    exit 2
-    ;;
+  standard|random) ;;
+  *) echo "Unknown baseline: $name (expected standard or random)" >&2; exit 2 ;;
 esac
-
-bash scripts/evaluate.sh "$output_dir/predictions.jsonl"
+bash scripts/evaluate.sh "$name"
+bash scripts/evaluate_train.sh "$name"

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from data.counterbench import (
+from cb_parser import (
     Literal,
     Rule,
     parse_assignments,

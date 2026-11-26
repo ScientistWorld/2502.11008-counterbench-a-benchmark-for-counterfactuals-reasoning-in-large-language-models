@@ -1,166 +1,119 @@
-"""Evaluate CounterBench prediction artifacts."""
+"""Paper-data check: run registered methods on the released CounterBench alpha set.
+
+This is the paper's own benchmark (1,000 questions, CounterBench wording, rules
+always listed in causal order). It reproduces the paper's comparison on the
+paper's data and writes `scoring/scores.json`. It is not the ranked test: the
+ranked slices are `scripts/evaluate_train.sh` / `scripts/evaluate_test.sh`.
+
+Same method contract as the train/test evaluators:
+    bash scripts/methods/<name>.sh <input.jsonl> <output.jsonl>
+
+Usage:
+    python -m eval.evaluate_counterbench                 # all methods
+    python -m eval.evaluate_counterbench coin standard   # a subset (merged into scores.json)
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
-from collections import Counter, defaultdict
+import os
+import shutil
+import subprocess
+import tempfile
+from collections import defaultdict
 from pathlib import Path
 
-from data.counterbench import load_alpha, normalize_answer, variable_count
+from data.counterbench import graph_size, load_alpha, method_inputs
+
+ROOT = Path(__file__).resolve().parents[1]
+TYPES = ("basic", "conditional", "joint", "nested")
+SIZES = (5, 6, 7, 8, 9)
 
 
-def reference_methods(path: Path) -> set[str]:
-    if not path.exists():
-        return set()
-    reference = json.loads(path.read_text())
-    methods = set()
-    for experiment in reference.get("experiments", {}).values():
-        methods.update(experiment.get("results", {}).keys())
-    return methods
+def run(name: str, methods_dir: Path, rows: list[dict]) -> tuple[dict | None, str]:
+    tmp = Path(tempfile.mkdtemp(prefix="cf_cb_"))
+    try:
+        inp, out = tmp / "input.jsonl", tmp / "output.jsonl"
+        inp.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        print(f"[eval:counterbench] running method '{name}' on {len(rows)} questions", flush=True)
+        rc = subprocess.run(["bash", str(methods_dir / f"{name}.sh"), str(inp), str(out)], cwd=str(ROOT)).returncode
+        if rc != 0 or not out.is_file():
+            return None, f"exit code {rc}" if rc else "no output file"
+        ids = {r["question_id"] for r in rows}
+        got: dict[str, str] = {}
+        for line in out.read_text().splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if not isinstance(row, dict) or row.get("question_id") not in ids or row["question_id"] in got \
+                    or not isinstance(row.get("answer"), str):
+                return None, "malformed output row"
+            got[row["question_id"]] = row["answer"]
+        return got, "ok"
+    except (OSError, json.JSONDecodeError) as exc:
+        return None, str(exc)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
-def read_predictions(path: Path) -> list[dict]:
-    pred_file = path / "predictions.jsonl" if path.is_dir() else path
-    rows = []
-    with pred_file.open() as f:
-        for line in f:
-            if line.strip():
-                rows.append(json.loads(line))
-    return rows
+def _pct(xs: list[int]) -> float:
+    return 100.0 * sum(xs) / len(xs) if xs else 0.0
 
 
-def benchmark_index() -> dict[str, dict]:
-    return {
-        str(item["question_id"]): {
-            "gold": item["answer"],
-            "type": item["type"],
-            "difficulty": variable_count(item),
+def score(items: list[dict], rows: list[dict], answers: dict | None) -> dict:
+    if answers is None:
+        return {
+            "counterfactual_by_type": {k: 0.0 for k in ["accuracy", *[f"{t}_accuracy" for t in TYPES], "min_type_accuracy"]},
+            "counterfactual_by_size": {k: 0.0 for k in [*[f"vars{s}_accuracy" for s in SIZES], "min_size_accuracy"]},
         }
-        for item in load_alpha()
+    g = defaultdict(list)
+    for it, row in zip(items, rows):
+        pred = answers.get(row["question_id"])
+        ok = int(pred is not None and pred.strip().strip(".!").strip().lower() == it["answer"].strip().lower())
+        g["all"].append(ok)
+        g[it["type"]].append(ok)
+        g[graph_size(it)].append(ok)
+    t = {f"{x}_accuracy": _pct(g[x]) for x in TYPES}
+    s = {f"vars{x}_accuracy": _pct(g[x]) for x in SIZES}
+    return {
+        "counterfactual_by_type": {"accuracy": _pct(g["all"]), **t, "min_type_accuracy": min(t.values())},
+        "counterfactual_by_size": {**s, "min_size_accuracy": min(s.values())},
     }
-
-
-def accuracy(rows: list[dict], expected: dict[str, dict]) -> dict[str, float]:
-    rows_by_id = {}
-    for row in rows:
-        qid = str(row.get("question_id", ""))
-        if qid in rows_by_id:
-            raise ValueError(f"Duplicate prediction for question_id={qid!r}")
-        rows_by_id[qid] = row
-
-    total = len(expected)
-    correct = 0
-    answered = 0
-    valid = 0
-    by_type: dict[str, Counter] = defaultdict(Counter)
-    by_diff: dict[int, Counter] = defaultdict(Counter)
-
-    for qid, item in expected.items():
-        row = rows_by_id.get(qid)
-        ok = False
-        if row is not None:
-            answered += 1
-            pred = normalize_answer(row.get("prediction") or row.get("response"))
-            gold = normalize_answer(item["gold"])
-            valid += int(pred in {"yes", "no"})
-            ok = pred == gold
-        correct += int(ok)
-        by_type[item["type"]][ok] += 1
-        by_diff[int(item["difficulty"])][ok] += 1
-
-    metrics = {
-        "accuracy": 100.0 * correct / total,
-        "coverage_percent": 100.0 * answered / total,
-        "valid_answer_percent": 100.0 * valid / total,
-    }
-    type_accuracies = []
-    for typ in ["basic", "conditional", "joint", "nested"]:
-        if typ in by_type:
-            c = by_type[typ]
-            acc = 100.0 * c[True] / sum(c.values())
-            metrics[f"{typ}_accuracy"] = acc
-            type_accuracies.append(acc)
-    if type_accuracies:
-        metrics["min_type_accuracy"] = min(type_accuracies)
-    difficulty_accuracies = []
-    for diff in [5, 6, 7, 8, 9]:
-        if diff in by_diff:
-            c = by_diff[diff]
-            acc = 100.0 * c[True] / sum(c.values())
-            metrics[f"vars{diff}_accuracy"] = acc
-            difficulty_accuracies.append(acc)
-    if difficulty_accuracies:
-        metrics["min_difficulty_accuracy"] = min(difficulty_accuracies)
-    return metrics
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("prediction_paths", nargs="+")
-    parser.add_argument("--output", default="scoring/scores.json")
-    parser.add_argument("--reference", default="scoring/reference.json")
-    parser.add_argument(
-        "--include-unreferenced",
-        action="store_true",
-        help="Include methods absent from reference.json for exploratory scoring.",
-    )
-    args = parser.parse_args()
-
-    allowed_methods = set()
-    if not args.include_unreferenced:
-        allowed_methods = reference_methods(Path(args.reference))
-
-    expected = benchmark_index()
-    results = {}
-    difficulty_results = {}
-    for pred_path in args.prediction_paths:
-        path = Path(pred_path)
-        rows = read_predictions(path)
-        if not rows:
-            raise ValueError(f"No predictions in {pred_path}")
-        method = rows[0].get("method") or path.parent.name
-        if allowed_methods and method not in allowed_methods:
-            continue
-        metrics = accuracy(rows, expected)
-        main_metrics = {
-            "accuracy": metrics["accuracy"],
-            "coverage_percent": metrics["coverage_percent"],
-            "valid_answer_percent": metrics["valid_answer_percent"],
-        }
-        for typ in ["basic", "conditional", "joint", "nested", "min_type"]:
-            key = f"{typ}_accuracy"
-            if key in metrics:
-                main_metrics[key] = metrics[key]
-        results[method] = main_metrics
-        difficulty_results[method] = {
-            key: metrics[key]
-            for key in [
-                "vars5_accuracy",
-                "vars6_accuracy",
-                "vars7_accuracy",
-                "vars8_accuracy",
-                "vars9_accuracy",
-                "min_difficulty_accuracy",
-                "coverage_percent",
-                "valid_answer_percent",
-            ]
-            if key in metrics
-        }
-
-    if not results:
-        raise SystemExit("No prediction artifacts matched reference methods; use --include-unreferenced for exploratory scoring.")
-
-    scores = {
-        "experiments": {
-            "counterbench_by_type": {"results": results},
-            "counterbench_by_difficulty": {"results": difficulty_results},
-        }
-    }
-    out = Path(args.output)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(scores, indent=2, sort_keys=True) + "\n")
-    print(json.dumps(scores, indent=2, sort_keys=True))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("methods", nargs="*")
+    ap.add_argument("--methods-dir", default=str(ROOT / "scripts" / "methods"))
+    ap.add_argument("--output", default=str(ROOT / "scoring" / "scores.json"))
+    a = ap.parse_args()
+    methods_dir = Path(a.methods_dir)
+    available = [p.stem for p in sorted(methods_dir.glob("*.sh"))]
+    names = a.methods or available
+    items = load_alpha()
+    rows = method_inputs(items)
+    out_path = Path(a.output)
+    results: dict[str, dict] = {}
+    if a.methods and out_path.exists():
+        for exp, block in json.loads(out_path.read_text()).get("experiments", {}).items():
+            for name, vals in block.get("results", {}).items():
+                if name in available:
+                    results.setdefault(name, {})[exp] = vals
+    for name in names:
+        answers, note = run(name, methods_dir, rows)
+        results[name] = score(items, rows, answers)
+        print(f"[eval:counterbench] {name}: {note}; accuracy={results[name]['counterfactual_by_type']['accuracy']:.2f}", flush=True)
+    out = {"slice": "counterbench_alpha", "experiments": {
+        "counterfactual_by_type": {"results": {}}, "counterfactual_by_size": {"results": {}}}}
+    for name in sorted(results):
+        for exp in out["experiments"]:
+            if exp in results[name]:
+                out["experiments"][exp]["results"][name] = results[name][exp]
+    tmp = out_path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
+    os.replace(tmp, out_path)
+    print(json.dumps(out, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

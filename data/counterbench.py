@@ -1,208 +1,55 @@
-"""CounterBench loading and deterministic SCM utilities.
+"""Loaders for the released CounterBench alpha benchmark (the paper's own data).
 
-The dataset uses a constrained natural-language grammar.  These utilities
-turn each question into Boolean structural rules that can be used by baselines,
-oracles, and validators without importing the paper method.
+`data/downloads/` is populated by `scripts/download.sh`. The paper presents
+each question together with its background paragraph ("Imagine a
+self-contained, hypothetical world ... X has a direct effect on Y ..."), which
+the release stores separately in `meta_model_alpha_V1.json`; `method_inputs()`
+joins them so that methods see the question as the paper posed it.
+
+These helpers are used by `scripts/evaluate.sh` (paper-data check) and by
+methods that want CounterBench examples for development. The ranked train and
+test slices do not use this file.
 """
 
 from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
 from pathlib import Path
 
-
-DATA_DIR = Path(__file__).resolve().parent
-DOWNLOADS = DATA_DIR / "downloads"
+DOWNLOADS = Path(__file__).resolve().parent / "downloads"
 ALPHA_FILE = DOWNLOADS / "data_balanced_alpha_V1.json"
-
-
-@dataclass(frozen=True)
-class Literal:
-    name: str
-    negated: bool = False
-
-
-@dataclass(frozen=True)
-class Rule:
-    target: str
-    op: str
-    inputs: tuple[Literal, ...]
+META_FILE = DOWNLOADS / "meta_model_alpha_V1.json"
 
 
 def load_alpha(path: Path = ALPHA_FILE) -> list[dict]:
-    with path.open() as f:
+    with Path(path).open() as f:
         return json.load(f)
 
 
-def full_prompt(item: dict) -> str:
-    return f"{item['given_info'].strip()} {item['question'].strip()}".strip()
+def load_backgrounds(path: Path = META_FILE) -> dict[int, str]:
+    with Path(path).open() as f:
+        return {int(m["model_id"]): m["background"] for m in json.load(f)}
 
 
-def normalize_answer(text: str | None) -> str:
-    if text is None:
-        return "incomprehensible"
-    text = text.strip().lower()
-    if not text:
-        return "incomprehensible"
-    first = re.match(r"^\W*(yes|no)\b", text)
-    if first:
-        return first.group(1)
-    found = re.findall(r"\b(yes|no)\b", text)
-    return found[-1] if len(set(found[-2:])) == 1 and found else "incomprehensible"
+def graph_size(item: dict) -> int:
+    """Number of events in the causal graph, as declared by the dataset (graph5 ... graph9)."""
+    match = re.search(r"(\d+)$", item.get("meta", {}).get("graph_id", ""))
+    if not match:
+        raise ValueError(f"cannot read graph size from {item.get('meta')}")
+    return int(match.group(1))
 
 
-def variable_count(item: dict) -> int:
-    names = set()
-    for rule in parse_rules(item["given_info"]):
-        names.add(rule.target)
-        names.update(lit.name for lit in rule.inputs)
-    names.update(parse_assignments(item))
-    return len(names)
-
-
-def _strip_period(text: str) -> str:
-    return text.strip().strip(".").strip()
-
-
-def _parse_literal(text: str) -> Literal:
-    text = _strip_period(text)
-    text = re.sub(r"\s+occurs?$", "", text.strip(), flags=re.IGNORECASE)
-    if text.lower().startswith("not "):
-        return Literal(text[4:].strip(), True)
-    return Literal(text, False)
-
-
-def _split_terms(text: str, operator: str) -> list[str]:
-    if operator == "AND":
-        text = re.sub(r"\s+together$", "", text.strip())
-        return [p.strip() for p in re.split(r"\s+and\s+", text) if p.strip()]
-    if operator == "OR":
-        text = re.sub(r"\s+together$", "", text.strip())
-        return [p.strip() for p in re.split(r"\s+or\s+", text) if p.strip()]
-    return [text.strip()]
-
-
-def _effect_terms(text: str) -> list[str]:
-    text = _strip_period(text)
-    return [p.strip() for p in re.split(r"\s+and\s+", text) if p.strip()]
-
-
-def _relation_text(given_info: str) -> str:
-    text = given_info.strip()
-    if "We know that " in text:
-        text = text.split("We know that ", 1)[1]
-    text = re.split(r"\.\s*We observed\b", text, maxsplit=1)[0]
-    text = re.split(r"\.\s*[A-Za-z][A-Za-z0-9_]*\s*~\s*Bern", text, maxsplit=1)[0]
-    return _strip_period(text)
-
-
-def parse_rules(given_info: str) -> list[Rule]:
-    """Parse CounterBench causal statements into Boolean equations.
-
-    Supports the grammar used by the released alpha dataset: unary causes,
-    negated causes/effects, AND/together causes, OR causes, and one source
-    producing multiple effects.
-    """
-    relation = _relation_text(given_info)
-    parts = [p.strip() for p in re.split(r",\s*(?:and\s+)?", relation) if p.strip()]
-    rules: list[Rule] = []
-    last_inputs: tuple[Literal, ...] | None = None
-    last_op = "ID"
-
-    for part in parts:
-        m = re.match(r"(.+?)\s+causes?\s+(.+)$", part)
-        if not m:
-            if last_inputs is not None:
-                # OCR/dataset grammar occasionally has "A causes B, and C".
-                for effect in _effect_terms(part):
-                    lit = _parse_literal(effect)
-                    inp = last_inputs[0] if len(last_inputs) == 1 else Literal("__compound__")
-                    if len(last_inputs) == 1:
-                        rules.append(Rule(lit.name, "NOT" if lit.negated ^ inp.negated else "ID", (Literal(inp.name),)))
-                    else:
-                        inputs = tuple(Literal(x.name, x.negated ^ lit.negated) for x in last_inputs)
-                        rules.append(Rule(lit.name, last_op, inputs))
-            continue
-
-        lhs, rhs = m.group(1).strip(), m.group(2).strip()
-        if re.search(r"\s+or\s+", lhs):
-            op = "OR"
-        elif " together" in lhs or re.search(r"\s+and\s+", lhs):
-            op = "AND"
-        else:
-            op = "ID"
-        inputs = tuple(_parse_literal(t) for t in _split_terms(lhs, op))
-        last_inputs, last_op = inputs, op
-
-        for effect in _effect_terms(rhs):
-            out = _parse_literal(effect)
-            if op == "ID" and len(inputs) == 1:
-                inp = inputs[0]
-                rules.append(Rule(out.name, "NOT" if out.negated ^ inp.negated else "ID", (Literal(inp.name),)))
-            else:
-                adjusted = tuple(Literal(x.name, x.negated ^ out.negated) for x in inputs)
-                rules.append(Rule(out.name, op, adjusted))
-    return rules
-
-
-def _parse_observed(given_info: str) -> dict[str, int]:
-    observed: dict[str, int] = {}
-    for obs in re.findall(r"We observed\s+([^\.]+)", given_info):
-        obs = obs.strip()
-        for piece in re.split(r"\s+and\s+", obs):
-            lit = _parse_literal(piece)
-            observed[lit.name] = 0 if lit.negated else 1
-    return observed
-
-
-def parse_observations(given_info: str) -> dict[str, int]:
-    return _parse_observed(given_info)
-
-
-def _parse_question_assignments(question: str) -> dict[str, int]:
-    q = question.strip().rstrip("?")
-    assignments: dict[str, int] = {}
-    if " if " in q:
-        after = q.split(" if ", 1)[1]
-        after = re.sub(r"\s+instead of\s+.+$", "", after)
-        for piece in re.split(r"\s+and\s+", after):
-            lit = _parse_literal(piece)
-            assignments[lit.name] = 0 if lit.negated else 1
-    if q.lower().startswith("assume "):
-        assume = q.split(",", 1)[0].replace("Assume ", "", 1)
-        lit = _parse_literal(assume)
-        assignments[lit.name] = 0 if lit.negated else 1
-        m = re.search(r"further suppose\s+(.+?)\.\s*Would", question)
-        if m:
-            lit = _parse_literal(m.group(1))
-            assignments[lit.name] = 0 if lit.negated else 1
-    return assignments
-
-
-def parse_interventions(question: str) -> dict[str, int]:
-    return _parse_question_assignments(question)
-
-
-def parse_assignments(item: dict) -> dict[str, int]:
-    values = _parse_observed(item["given_info"])
-    values.update(_parse_question_assignments(item["question"]))
-    return values
-
-
-def target_variable(question: str) -> str:
-    m = re.search(r"Would\s+(.+?)\s+occur", question)
-    if not m:
-        raise ValueError(f"Cannot find target in question: {question}")
-    return m.group(1).strip()
-
-
-def _bernoulli_roots(given_info: str) -> set[str]:
-    return set(re.findall(r"\b([A-Za-z][A-Za-z0-9_]*)\s*~\s*Bern", given_info))
-
-
-def root_variables(rules: list[Rule], given_info: str) -> list[str]:
-    targets = {rule.target for rule in rules}
-    parents = {lit.name for rule in rules for lit in rule.inputs}
-    return sorted((parents - targets) | _bernoulli_roots(given_info))
+def method_inputs(items: list[dict] | None = None) -> list[dict]:
+    """Rows in the method input format: question_id, given_info (background + rules), question."""
+    items = load_alpha() if items is None else items
+    backgrounds = load_backgrounds()
+    rows = []
+    for it in items:
+        background = backgrounds[int(it["meta"]["model_id"])].strip()
+        rows.append({
+            "question_id": f"cb-{it['question_id']}",
+            "given_info": f"{background} {it['given_info'].strip()}",
+            "question": it["question"].strip(),
+        })
+    return rows

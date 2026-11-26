@@ -1,218 +1,255 @@
-"""Evaluate CounterBench prediction artifacts on the held-out test slice."""
+"""Hidden-test evaluator.
+
+Runs every registered method (`scripts/methods/<name>.sh`) on the held-out
+questions in `eval/test/test_set.json`, then scores the answers it returns.
+
+Protocol per method:
+  1. Write the questions (question_id, given_info, question; nothing else) to a
+     fresh temporary directory outside the workspace.
+  2. Run `bash scripts/methods/<name>.sh <input.jsonl> <output.jsonl>` from the
+     workspace root. No time limit is imposed.
+  3. Only after the method has returned, derive the gold answers from the
+     stored causal models in memory and score the output.
+
+A run that exits non-zero, writes no output file, or writes an impossible row
+(not a JSON object, unknown or duplicate question_id, non-string answer) is a
+failed run and receives the worst value (0.0) on every scored metric. A row
+whose answer is a string other than yes/no counts as a wrong answer; a missing
+question counts as wrong.
+
+This module is self-contained: it imports nothing from the workspace.
+"""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
+import os
 import re
-from collections import Counter, defaultdict
+import shutil
+import subprocess
+import sys
+import tempfile
+from collections import defaultdict
 from pathlib import Path
 
-from data.counterbench import load_alpha, normalize_answer
-
-
+ROOT = Path(__file__).resolve().parents[2]
+TEST_FILE = Path(__file__).with_name("test_set.json")
+TEST_SHA256 = "3fca7c36001ca65e6902da4e9a38bfc37db51ac57623179253f35b66ff694f76"
 SLICE = "test"
-SPLIT_SEED = "counterbench-alpha-stratified-v1"
 
-REFERENCE_METHOD_MAP = {
-    "coin_executor": "coin_gpt4o_mini",
-    "coin_gpt4o_mini": "coin_gpt4o_mini",
-    "coin_llm": "coin_local_qwen",
-    "coin_local_qwen": "coin_local_qwen",
-    "random_baseline": "random",
-    "random": "random",
-    "standard_llm": "standard_local_qwen",
-    "standard_local_qwen": "standard_local_qwen",
+TYPES = ("basic", "conditional", "joint", "nested")
+MAIN_SIZES = (5, 6, 7, 8, 9)
+LARGE_SIZES = (10, 11, 12)
+ORDERS = ("causal", "shuffled")
+
+EXPERIMENT_METRICS = {
+    "counterfactual_by_type": [
+        "accuracy", "basic_accuracy", "conditional_accuracy", "joint_accuracy",
+        "nested_accuracy", "min_type_accuracy",
+    ],
+    "counterfactual_by_size": [
+        "vars5_accuracy", "vars6_accuracy", "vars7_accuracy", "vars8_accuracy",
+        "vars9_accuracy", "vars10to12_accuracy", "min_size_accuracy",
+    ],
+    "rule_order": ["causal_order_accuracy", "shuffled_order_accuracy"],
 }
+METHOD_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 
 
-def difficulty(item: dict) -> int:
-    graph_id = item.get("meta", {}).get("graph_id", "")
-    match = re.search(r"(\d+)$", graph_id)
-    if not match:
-        raise ValueError(f"Cannot infer difficulty from graph_id={graph_id!r}")
-    return int(match.group(1))
+# --- gold answers -----------------------------------------------------------
+
+def _kleene(op, inputs, values):
+    vals = []
+    for idx, neg in inputs:
+        v = values.get(idx)
+        vals.append(None if v is None else (1 - v if neg else v))
+    if op == "ID":
+        return vals[0]
+    if op == "NOT":
+        return None if vals[0] is None else 1 - vals[0]
+    if op == "AND":
+        return 0 if 0 in vals else (None if None in vals else 1)
+    if op == "OR":
+        return 1 if 1 in vals else (None if None in vals else 0)
+    raise ValueError(op)
 
 
-def split_question_ids() -> set[str]:
-    strata: dict[tuple[str, int], list[dict]] = defaultdict(list)
-    for item in load_alpha():
-        strata[(item["type"], difficulty(item))].append(item)
-
-    selected: set[str] = set()
-    for stratum_index, key in enumerate(sorted(strata)):
-        items = sorted(
-            strata[key],
-            key=lambda item: hashlib.sha256(
-                f"{SPLIT_SEED}:{item['question_id']}".encode("utf-8")
-            ).hexdigest(),
-        )
-        quota = len(items) // 2
-        if len(items) % 2:
-            quota += stratum_index % 2
-        for item in items[quota:]:
-            selected.add(str(item["question_id"]))
-    return selected
+def _forward(n, rules, fixed):
+    values = dict(fixed)
+    for i in range(n):
+        if i not in values:
+            values[i] = _kleene(*rules[i], values) if i in rules else None
+    return values
 
 
-def benchmark_index() -> dict[str, dict]:
-    ids = split_question_ids()
-    index = {}
-    for item in load_alpha():
-        qid = str(item["question_id"])
-        if qid in ids:
-            index[qid] = {
-                "gold": item["answer"],
-                "type": item["type"],
-                "difficulty": difficulty(item),
-            }
-    return index
+def _gold(scm: dict) -> str:
+    n = scm["n"]
+    rules = {t: (op, [(i, bool(neg)) for i, neg in ins]) for t, op, ins in scm["rules"]}
+    interventions = {i: v for i, v in scm["interventions"]}
+    observations = {i: v for i, v in scm["observations"]}
+    target = scm["target"]
+    held = _forward(n, rules, {**observations, **interventions})[target]
+    roots = [i for i in range(n) if i not in rules]
+    free = [r for r in roots if r not in observations]
+    seen = set()
+    for bits in itertools.product((0, 1), repeat=len(free)):
+        ctx = dict(zip(free, bits))
+        ctx.update({r: v for r, v in observations.items() if r in roots})
+        fact = _forward(n, rules, ctx)
+        if any(fact[o] != v for o, v in observations.items()):
+            continue
+        cf = {r: ctx[r] for r in roots}
+        cf.update(interventions)
+        seen.add(_forward(n, rules, cf)[target])
+    if held is None or seen != {held}:
+        raise RuntimeError("test item without a determined answer")
+    return "yes" if held == 1 else "no"
 
 
-def read_predictions(path: Path) -> tuple[str, dict[str, dict]]:
-    pred_file = path / "predictions.jsonl" if path.is_dir() else path
-    rows = []
-    with pred_file.open() as f:
-        for line in f:
-            if line.strip():
-                rows.append(json.loads(line))
-    if not rows:
-        raise ValueError(f"No predictions in {pred_file}")
-
-    raw_name = rows[0].get("method") or pred_file.parent.name
-    method = REFERENCE_METHOD_MAP.get(raw_name, raw_name)
-
-    by_id = {}
-    for row in rows:
-        qid = str(row.get("question_id", ""))
-        if qid in by_id:
-            raise ValueError(f"Duplicate prediction for question_id={qid!r} in {pred_file}")
-        by_id[qid] = row
-    return method, by_id
+def load_items() -> list[dict]:
+    raw = TEST_FILE.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != TEST_SHA256:
+        raise SystemExit(f"eval/test/test_set.json checksum mismatch ({digest}); restore the file")
+    return json.loads(raw)
 
 
-def accuracy(rows_by_id: dict[str, dict], expected: dict[str, dict]) -> dict[str, float]:
-    correct = 0
-    answered = 0
-    valid = 0
-    by_type: dict[str, Counter] = defaultdict(Counter)
-    by_diff: dict[int, Counter] = defaultdict(Counter)
+# --- running methods --------------------------------------------------------
 
-    for qid, item in expected.items():
-        row = rows_by_id.get(qid)
-        ok = False
-        if row is not None:
-            answered += 1
-            pred = normalize_answer(row.get("prediction") or row.get("response"))
-            valid += int(pred in {"yes", "no"})
-            gold = normalize_answer(item["gold"])
-            ok = pred == gold
-        correct += int(ok)
-        by_type[item["type"]][ok] += 1
-        by_diff[int(item["difficulty"])][ok] += 1
+def discover_methods(methods_dir: Path) -> list[str]:
+    names = []
+    for p in sorted(methods_dir.glob("*.sh")):
+        if METHOD_NAME.match(p.stem):
+            names.append(p.stem)
+    return names
 
-    total = len(expected)
+
+def run_method(name: str, methods_dir: Path, items: list[dict]) -> tuple[bool, dict | None, str]:
+    """Returns (ok, answers_by_id or None, note)."""
+    work = Path(tempfile.mkdtemp(prefix="cf_eval_"))
+    try:
+        inp = work / "input.jsonl"
+        out = work / "output.jsonl"
+        with inp.open("w") as f:
+            for it in items:
+                f.write(json.dumps({"question_id": it["question_id"], "given_info": it["given_info"],
+                                    "question": it["question"]}) + "\n")
+        script = methods_dir / f"{name}.sh"
+        print(f"[eval:{SLICE}] running method '{name}' on {len(items)} questions", flush=True)
+        try:
+            proc = subprocess.run(["bash", str(script), str(inp), str(out)], cwd=str(ROOT))
+            rc = proc.returncode
+        except OSError as exc:
+            return False, None, f"could not start: {exc}"
+        if rc != 0:
+            return False, None, f"exit code {rc}"
+        if not out.is_file():
+            return False, None, "no output file"
+        valid_ids = {it["question_id"] for it in items}
+        answers: dict[str, str] = {}
+        with out.open() as f:
+            for lineno, line in enumerate(f, 1):
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except json.JSONDecodeError:
+                    return False, None, f"line {lineno}: not JSON"
+                if not isinstance(row, dict):
+                    return False, None, f"line {lineno}: not an object"
+                qid = row.get("question_id")
+                if not isinstance(qid, str) or qid not in valid_ids:
+                    return False, None, f"line {lineno}: unknown question_id"
+                if qid in answers:
+                    return False, None, f"line {lineno}: duplicate question_id"
+                ans = row.get("answer")
+                if not isinstance(ans, str):
+                    return False, None, f"line {lineno}: answer is not a string"
+                answers[qid] = ans
+        return True, answers, "ok"
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def _norm(ans: str) -> str:
+    return ans.strip().strip(".!").strip().lower()
+
+
+def _acc(flags: list[int]) -> float:
+    return 100.0 * sum(flags) / len(flags) if flags else 0.0
+
+
+def score(items: list[dict], answers: dict | None) -> tuple[dict, dict]:
+    """Returns ({experiment: {metric: value}}, {question_id: correct})."""
+    if answers is None:
+        return {exp: {m: 0.0 for m in ms} for exp, ms in EXPERIMENT_METRICS.items()}, {}
+    correct = {}
+    for it in items:
+        pred = answers.get(it["question_id"])
+        correct[it["question_id"]] = int(pred is not None and _norm(pred) == _gold(it["scm"]))
+    by = defaultdict(list)
+    for it in items:
+        c = correct[it["question_id"]]
+        by["all"].append(c)
+        by["type:" + it["type"]].append(c)
+        by["size:" + ("10to12" if it["size"] in LARGE_SIZES else str(it["size"]))].append(c)
+        by["order:" + it["order"]].append(c)
+    t = {f"{ty}_accuracy": _acc(by["type:" + ty]) for ty in TYPES}
+    s = {f"vars{sz}_accuracy": _acc(by[f"size:{sz}"]) for sz in MAIN_SIZES}
+    s["vars10to12_accuracy"] = _acc(by["size:10to12"])
     metrics = {
-        "accuracy": 100.0 * correct / total,
-        "coverage_percent": 100.0 * answered / total,
-        "valid_answer_percent": 100.0 * valid / total,
+        "counterfactual_by_type": {"accuracy": _acc(by["all"]), **t, "min_type_accuracy": min(t.values())},
+        "counterfactual_by_size": {**s, "min_size_accuracy": min(s.values())},
+        "rule_order": {"causal_order_accuracy": _acc(by["order:causal"]),
+                       "shuffled_order_accuracy": _acc(by["order:shuffled"])},
     }
-    type_accuracies = []
-    for typ in ["basic", "conditional", "joint", "nested"]:
-        if typ in by_type:
-            c = by_type[typ]
-            acc = 100.0 * c[True] / sum(c.values())
-            metrics[f"{typ}_accuracy"] = acc
-            type_accuracies.append(acc)
-    if type_accuracies:
-        metrics["min_type_accuracy"] = min(type_accuracies)
-    difficulty_accuracies = []
-    for diff in [5, 6, 7, 8, 9]:
-        if diff in by_diff:
-            c = by_diff[diff]
-            acc = 100.0 * c[True] / sum(c.values())
-            metrics[f"vars{diff}_accuracy"] = acc
-            difficulty_accuracies.append(acc)
-    if difficulty_accuracies:
-        metrics["min_difficulty_accuracy"] = min(difficulty_accuracies)
-    return metrics
+    return metrics, correct
 
 
-def train_methods(path: Path) -> set[str]:
-    if not path.exists():
-        return set()
-    scores = json.loads(path.read_text())
-    methods = set()
-    for experiment in scores.get("experiments", {}).values():
-        methods.update(experiment.get("results", {}).keys())
-    return methods
+def write_scores(path: Path, per_method: dict) -> None:
+    out = {"slice": SLICE, "experiments": {exp: {"results": {}} for exp in EXPERIMENT_METRICS}}
+    for name, metrics in sorted(per_method.items()):
+        for exp in EXPERIMENT_METRICS:
+            out["experiments"][exp]["results"][name] = metrics[exp]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
+    os.replace(tmp, path)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("prediction_paths", nargs="+")
-    parser.add_argument("--output", default="scoring/scores_test.json")
-    parser.add_argument("--train-scores", default="scoring/scores_train.json")
-    args = parser.parse_args()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--methods-dir", default=str(ROOT / "scripts" / "methods"))
+    ap.add_argument("--output", default=str(ROOT / "scoring" / "scores_test.json"))
+    ap.add_argument("--details-dir", default=os.environ.get("CF_TEST_DETAILS_DIR"),
+                    help="optional: write per-question correctness per method (analysis only)")
+    a = ap.parse_args()
 
-    expected = benchmark_index()
-    requested_methods = train_methods(Path(args.train_scores))
-    results = {}
-    difficulty_results = {}
-    seen_methods = set()
-
-    for pred_path in args.prediction_paths:
-        method, rows_by_id = read_predictions(Path(pred_path))
-        if requested_methods and method not in requested_methods:
-            continue
-        metrics = accuracy(rows_by_id, expected)
-        seen_methods.add(method)
-        results[method] = {
-            key: metrics[key]
-            for key in [
-                "accuracy",
-                "coverage_percent",
-                "valid_answer_percent",
-                "basic_accuracy",
-                "conditional_accuracy",
-                "joint_accuracy",
-                "nested_accuracy",
-                "min_type_accuracy",
-            ]
-            if key in metrics
-        }
-        difficulty_results[method] = {
-            key: metrics[key]
-            for key in [
-                "vars5_accuracy",
-                "vars6_accuracy",
-                "vars7_accuracy",
-                "vars8_accuracy",
-                "vars9_accuracy",
-                "min_difficulty_accuracy",
-                "coverage_percent",
-                "valid_answer_percent",
-            ]
-            if key in metrics
-        }
-
-    missing = requested_methods - seen_methods
-    if missing:
-        missing_list = ", ".join(sorted(missing))
-        raise SystemExit(f"Missing prediction artifacts for train-scored methods: {missing_list}")
-
-    scores = {
-        "slice": SLICE,
-        "experiments": {
-            "counterbench_by_type": {"results": results},
-            "counterbench_by_difficulty": {"results": difficulty_results},
-        }
-    }
-    out = Path(args.output)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(scores, indent=2, sort_keys=True) + "\n")
-    print(json.dumps({"slice": SLICE, **scores}, indent=2, sort_keys=True))
+    items = load_items()
+    methods_dir = Path(a.methods_dir)
+    out_path = Path(a.output)
+    if out_path.exists():
+        out_path.unlink()
+    names = discover_methods(methods_dir)
+    if not names:
+        print(f"[eval:{SLICE}] no methods found in {methods_dir}", file=sys.stderr)
+    per_method: dict[str, dict] = {}
+    write_scores(out_path, per_method)
+    for name in names:
+        ok, answers, note = run_method(name, methods_dir, items)
+        metrics, correct = score(items, answers if ok else None)
+        per_method[name] = metrics
+        write_scores(out_path, per_method)
+        if a.details_dir:
+            d = Path(a.details_dir)
+            d.mkdir(parents=True, exist_ok=True)
+            (d / f"{name}.json").write_text(json.dumps({"ok": ok, "note": note, "correct": correct}))
+        status = "FAILED (" + note + ") -> worst values" if not ok else "ok"
+        print(f"[eval:{SLICE}] {name}: {status}; accuracy={metrics['counterfactual_by_type']['accuracy']:.2f}", flush=True)
+    print(json.dumps(json.loads(out_path.read_text()), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

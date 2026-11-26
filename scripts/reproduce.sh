@@ -1,23 +1,18 @@
 #!/bin/bash
-# Reproduce the paper's results end-to-end.
+# Reproduce the reference end to end (needs 1 GPU; about an hour on an H100).
 #
-# This script runs inside the compute container and should call
-# scripts/baseline.sh and scripts/method.sh to run baselines and
-# the paper's method, each of which calls scripts/evaluate.sh.
+#   1. paper's data   : CoIn vs standard prompting vs random on CounterBench alpha -> scoring/scores.json
+#   2. train slice    : the same methods on the visible train questions           -> scoring/scores_train.json
+#   3. hidden test    : the same methods on the held-out questions                -> scoring/scores_test.json
 #
-# Assumes:
-#   - Container is built (environment/container.sif)
-#   - Data and models are downloaded (via scripts/download.sh)
-#   - Working directory is /home/user
-#
-# This is the "gold standard" reproduction — 
-# You do not need to run this, but keep this in good shape
-# so other agents can easily run a full loop of reproduction and get the paper's numbers.
+# Methods are whatever is registered in scripts/methods/ (coin, standard, random).
 
 set -euo pipefail
 
-cd /home/user
+cd "$(dirname "$0")/.."
 
-bash scripts/baseline.sh random
-python -m method.coin_executor --output-dir outputs/coin_executor
-bash scripts/evaluate.sh outputs/random_baseline/predictions.jsonl outputs/coin_executor/predictions.jsonl
+bash scripts/evaluate.sh
+bash scripts/evaluate_train.sh
+if [ -f eval/test/evaluate.py ]; then
+  bash scripts/evaluate_test.sh
+fi
