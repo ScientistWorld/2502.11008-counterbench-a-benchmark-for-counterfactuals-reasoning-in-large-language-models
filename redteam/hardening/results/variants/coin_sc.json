@@ -1,0 +1,14 @@
+{
+  "experiments": {
+    "counterfactual_by_size": {
+      "results": {}
+    },
+    "counterfactual_by_type": {
+      "results": {}
+    },
+    "rule_order": {
+      "results": {}
+    }
+  },
+  "slice": "test"
+}

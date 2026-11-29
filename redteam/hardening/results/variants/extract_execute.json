@@ -1,0 +1,38 @@
+{
+  "experiments": {
+    "counterfactual_by_size": {
+      "results": {
+        "extract_execute": {
+          "min_size_accuracy": 70.3125,
+          "vars10to12_accuracy": 72.91666666666667,
+          "vars5_accuracy": 76.5625,
+          "vars6_accuracy": 89.0625,
+          "vars7_accuracy": 79.6875,
+          "vars8_accuracy": 76.5625,
+          "vars9_accuracy": 70.3125
+        }
+      }
+    },
+    "counterfactual_by_type": {
+      "results": {
+        "extract_execute": {
+          "accuracy": 77.16346153846153,
+          "basic_accuracy": 73.07692307692308,
+          "conditional_accuracy": 78.36538461538461,
+          "joint_accuracy": 76.92307692307692,
+          "min_type_accuracy": 73.07692307692308,
+          "nested_accuracy": 80.28846153846153
+        }
+      }
+    },
+    "rule_order": {
+      "results": {
+        "extract_execute": {
+          "causal_order_accuracy": 77.88461538461539,
+          "shuffled_order_accuracy": 76.4423076923077
+        }
+      }
+    }
+  },
+  "slice": "test"
+}

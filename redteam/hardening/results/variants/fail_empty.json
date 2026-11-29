@@ -1,0 +1,38 @@
+{
+  "experiments": {
+    "counterfactual_by_size": {
+      "results": {
+        "fail_empty": {
+          "min_size_accuracy": 0.0,
+          "vars10to12_accuracy": 0.0,
+          "vars5_accuracy": 0.0,
+          "vars6_accuracy": 0.0,
+          "vars7_accuracy": 0.0,
+          "vars8_accuracy": 0.0,
+          "vars9_accuracy": 0.0
+        }
+      }
+    },
+    "counterfactual_by_type": {
+      "results": {
+        "fail_empty": {
+          "accuracy": 0.0,
+          "basic_accuracy": 0.0,
+          "conditional_accuracy": 0.0,
+          "joint_accuracy": 0.0,
+          "min_type_accuracy": 0.0,
+          "nested_accuracy": 0.0
+        }
+      }
+    },
+    "rule_order": {
+      "results": {
+        "fail_empty": {
+          "causal_order_accuracy": 0.0,
+          "shuffled_order_accuracy": 0.0
+        }
+      }
+    }
+  },
+  "slice": "test"
+}

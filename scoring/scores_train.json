@@ -1,0 +1,80 @@
+{
+  "experiments": {
+    "counterfactual_by_size": {
+      "results": {
+        "coin": {
+          "min_size_accuracy": 60.416666666666664,
+          "vars10to12_accuracy": 60.416666666666664,
+          "vars5_accuracy": 76.5625,
+          "vars6_accuracy": 79.6875,
+          "vars7_accuracy": 73.4375,
+          "vars8_accuracy": 65.625,
+          "vars9_accuracy": 62.5
+        },
+        "random": {
+          "min_size_accuracy": 39.0625,
+          "vars10to12_accuracy": 52.083333333333336,
+          "vars5_accuracy": 51.5625,
+          "vars6_accuracy": 39.0625,
+          "vars7_accuracy": 50.0,
+          "vars8_accuracy": 57.8125,
+          "vars9_accuracy": 54.6875
+        },
+        "standard": {
+          "min_size_accuracy": 48.4375,
+          "vars10to12_accuracy": 48.958333333333336,
+          "vars5_accuracy": 50.0,
+          "vars6_accuracy": 59.375,
+          "vars7_accuracy": 60.9375,
+          "vars8_accuracy": 48.4375,
+          "vars9_accuracy": 53.125
+        }
+      }
+    },
+    "counterfactual_by_type": {
+      "results": {
+        "coin": {
+          "accuracy": 68.99038461538461,
+          "basic_accuracy": 75.96153846153847,
+          "conditional_accuracy": 61.53846153846154,
+          "joint_accuracy": 72.11538461538461,
+          "min_type_accuracy": 61.53846153846154,
+          "nested_accuracy": 66.34615384615384
+        },
+        "random": {
+          "accuracy": 50.96153846153846,
+          "basic_accuracy": 53.84615384615385,
+          "conditional_accuracy": 51.92307692307692,
+          "joint_accuracy": 54.80769230769231,
+          "min_type_accuracy": 43.26923076923077,
+          "nested_accuracy": 43.26923076923077
+        },
+        "standard": {
+          "accuracy": 53.125,
+          "basic_accuracy": 53.84615384615385,
+          "conditional_accuracy": 49.03846153846154,
+          "joint_accuracy": 56.73076923076923,
+          "min_type_accuracy": 49.03846153846154,
+          "nested_accuracy": 52.88461538461539
+        }
+      }
+    },
+    "rule_order": {
+      "results": {
+        "coin": {
+          "causal_order_accuracy": 70.67307692307692,
+          "shuffled_order_accuracy": 67.3076923076923
+        },
+        "random": {
+          "causal_order_accuracy": 51.44230769230769,
+          "shuffled_order_accuracy": 50.48076923076923
+        },
+        "standard": {
+          "causal_order_accuracy": 51.44230769230769,
+          "shuffled_order_accuracy": 54.80769230769231
+        }
+      }
+    }
+  },
+  "slice": "train"
+}

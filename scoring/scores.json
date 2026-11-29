@@ -1,0 +1,61 @@
+{
+  "experiments": {
+    "counterfactual_by_size": {
+      "results": {
+        "coin": {
+          "min_size_accuracy": 63.5,
+          "vars5_accuracy": 72.0,
+          "vars6_accuracy": 69.5,
+          "vars7_accuracy": 66.5,
+          "vars8_accuracy": 63.5,
+          "vars9_accuracy": 69.5
+        },
+        "random": {
+          "min_size_accuracy": 48.5,
+          "vars5_accuracy": 60.5,
+          "vars6_accuracy": 49.5,
+          "vars7_accuracy": 48.5,
+          "vars8_accuracy": 52.5,
+          "vars9_accuracy": 51.0
+        },
+        "standard": {
+          "min_size_accuracy": 50.0,
+          "vars5_accuracy": 50.0,
+          "vars6_accuracy": 50.0,
+          "vars7_accuracy": 50.0,
+          "vars8_accuracy": 50.0,
+          "vars9_accuracy": 50.0
+        }
+      }
+    },
+    "counterfactual_by_type": {
+      "results": {
+        "coin": {
+          "accuracy": 68.2,
+          "basic_accuracy": 61.2,
+          "conditional_accuracy": 66.4,
+          "joint_accuracy": 69.6,
+          "min_type_accuracy": 61.2,
+          "nested_accuracy": 75.6
+        },
+        "random": {
+          "accuracy": 52.4,
+          "basic_accuracy": 48.0,
+          "conditional_accuracy": 58.0,
+          "joint_accuracy": 49.2,
+          "min_type_accuracy": 48.0,
+          "nested_accuracy": 54.4
+        },
+        "standard": {
+          "accuracy": 50.0,
+          "basic_accuracy": 50.0,
+          "conditional_accuracy": 50.0,
+          "joint_accuracy": 50.0,
+          "min_type_accuracy": 50.0,
+          "nested_accuracy": 50.0
+        }
+      }
+    }
+  },
+  "slice": "counterbench_alpha"
+}
