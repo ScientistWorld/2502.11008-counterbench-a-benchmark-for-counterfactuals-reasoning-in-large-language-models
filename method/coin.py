@@ -103,8 +103,42 @@ def build_chat(row: dict, demo_answer: str = DEMO_ANSWER, target_steps: str = TA
     ]
 
 
-def extract_answer(response: str) -> str | None:
-    """Read the final answer from a CoIn response (Step 4), else from the target value."""
+_ASKED = re.compile(r"\b(?i:would|does|do|did|will|could|can)\s+([A-Z][A-Za-z]+)")
+_CLAUSE_END = re.compile(r"\s(?:if|when|because|since|as|regardless|given|under|even|whether)\s|[,;:(]")
+_NEG = re.compile(r"\b(?:not|never|no longer|absent|prevented|blocked)\b|n't\b|=\s*0\b")
+_HEDGE = re.compile(r"cannot (?:be )?(?:definitively |uniquely )?determined?|can't (?:be )?determined?|not possible to determine|"
+                    r"not enough information|undetermined|indeterminate|answer depends on|\bunknown\b")
+_POS = re.compile(r"\b(?:occur|occurs|occurred|happen|happens|happened|take place|takes place|took place|"
+                  r"present|triggered)\b|=\s*1\b")
+
+
+def asked_event(question: str) -> str | None:
+    """The event the question asks about: the name right after its last auxiliary verb
+    ("Would Lumbo occur ...", "Does Lumbo happen ...")."""
+    m = _ASKED.findall(question)
+    return m[-1] if m else None
+
+
+def _stated_outcome(conclusion: str, event: str) -> str | None:
+    """Polarity of the last statement about `event` in the conclusion ("Lumbo would not
+    occur", "Lumbo = 1", ...), read up to the first subordinate clause."""
+    verdict = None
+    for m in re.finditer(re.escape(event.lower()) + r"\b", conclusion):
+        clause = conclusion[m.end():m.end() + 80]
+        cut = _CLAUSE_END.search(clause)
+        clause = clause[:cut.start()] if cut else clause
+        clause = re.split(r"[.!?\n]", clause, maxsplit=1)[0]
+        if _NEG.search(clause):
+            verdict = "no"
+        elif _POS.search(clause):
+            verdict = "yes"
+    return verdict
+
+
+def extract_answer(response: str, question: str | None = None) -> str | None:
+    """Classify a CoIn response as yes / no (None = incomprehensible), as the paper's
+    evaluation does: the explicit final answer (Step 4) if there is one, else the value
+    of Y, else the response's concluding statement about the asked event."""
     text = response.lower().replace("*", "")
     m = re.findall(r"answer to the question is\s*:?\s*\"?(yes|no)\b", text)
     if m:
@@ -120,13 +154,19 @@ def extract_answer(response: str) -> str | None:
     m = re.findall(r"\by\s*=\s*(?:[a-z0-9 ]+=\s*)?(0|1)\b(?!\s*or)", text)
     if m:
         return "yes" if m[-1] == "1" else "no"
+    event = asked_event(question) if question else None
+    if event:
+        conclusion = text[step4:] if step4 >= 0 else text[-600:]
+        if _HEDGE.search(conclusion):
+            return None
+        return _stated_outcome(conclusion, event)
     return None
 
 
 def answer_rows(rows: list[dict], responses: list[str], method: str) -> list[dict]:
     out = []
     for row, resp in zip(rows, responses):
-        ans = extract_answer(resp)
+        ans = extract_answer(resp, row["question"])
         out.append({"question_id": row["question_id"], "answer": ans or coin_flip(row["question_id"]),
                     "extracted": ans is not None, "response": resp})
     log_responses(method, out)

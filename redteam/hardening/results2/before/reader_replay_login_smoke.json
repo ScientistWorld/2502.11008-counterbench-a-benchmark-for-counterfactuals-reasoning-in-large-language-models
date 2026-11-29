@@ -1,0 +1,97 @@
+{
+  "note": "Earlier hardening job's saved hidden-test generations, re-read offline on the login node with the old (saved answers) and the final answer reader. Generation unchanged; the job reruns the reference from the final code.",
+  "results": {
+    "replay_coin_no_search": {
+      "counterfactual_by_size": {
+        "min_size_accuracy": 60.15625,
+        "vars10to12_accuracy": 63.020833333333336,
+        "vars5_accuracy": 78.90625,
+        "vars6_accuracy": 78.125,
+        "vars7_accuracy": 79.6875,
+        "vars8_accuracy": 67.96875,
+        "vars9_accuracy": 60.15625
+      },
+      "counterfactual_by_type": {
+        "accuracy": 70.67307692307692,
+        "basic_accuracy": 74.03846153846153,
+        "conditional_accuracy": 65.86538461538461,
+        "joint_accuracy": 70.67307692307692,
+        "min_type_accuracy": 65.86538461538461,
+        "nested_accuracy": 72.11538461538461
+      },
+      "rule_order": {
+        "causal_order_accuracy": 73.07692307692308,
+        "shuffled_order_accuracy": 68.26923076923077
+      }
+    },
+    "replay_coin_ref": {
+      "counterfactual_by_size": {
+        "min_size_accuracy": 60.15625,
+        "vars10to12_accuracy": 67.70833333333333,
+        "vars5_accuracy": 82.03125,
+        "vars6_accuracy": 80.46875,
+        "vars7_accuracy": 73.4375,
+        "vars8_accuracy": 62.5,
+        "vars9_accuracy": 60.15625
+      },
+      "counterfactual_by_type": {
+        "accuracy": 70.79326923076923,
+        "basic_accuracy": 75.0,
+        "conditional_accuracy": 66.82692307692308,
+        "joint_accuracy": 69.71153846153847,
+        "min_type_accuracy": 66.82692307692308,
+        "nested_accuracy": 71.63461538461539
+      },
+      "rule_order": {
+        "causal_order_accuracy": 71.875,
+        "shuffled_order_accuracy": 69.71153846153847
+      }
+    },
+    "replay_coin_ref_oldreader": {
+      "counterfactual_by_size": {
+        "min_size_accuracy": 53.90625,
+        "vars10to12_accuracy": 63.541666666666664,
+        "vars5_accuracy": 79.6875,
+        "vars6_accuracy": 77.34375,
+        "vars7_accuracy": 70.3125,
+        "vars8_accuracy": 60.9375,
+        "vars9_accuracy": 53.90625
+      },
+      "counterfactual_by_type": {
+        "accuracy": 67.3076923076923,
+        "basic_accuracy": 75.0,
+        "conditional_accuracy": 66.82692307692308,
+        "joint_accuracy": 62.98076923076923,
+        "min_type_accuracy": 62.98076923076923,
+        "nested_accuracy": 64.42307692307692
+      },
+      "rule_order": {
+        "causal_order_accuracy": 66.58653846153847,
+        "shuffled_order_accuracy": 68.02884615384616
+      }
+    },
+    "replay_extract_execute": {
+      "counterfactual_by_size": {
+        "min_size_accuracy": 70.3125,
+        "vars10to12_accuracy": 72.91666666666667,
+        "vars5_accuracy": 76.5625,
+        "vars6_accuracy": 89.0625,
+        "vars7_accuracy": 79.6875,
+        "vars8_accuracy": 76.5625,
+        "vars9_accuracy": 70.3125
+      },
+      "counterfactual_by_type": {
+        "accuracy": 77.16346153846153,
+        "basic_accuracy": 73.07692307692308,
+        "conditional_accuracy": 78.36538461538461,
+        "joint_accuracy": 76.92307692307692,
+        "min_type_accuracy": 73.07692307692308,
+        "nested_accuracy": 80.28846153846153
+      },
+      "rule_order": {
+        "causal_order_accuracy": 77.88461538461539,
+        "shuffled_order_accuracy": 76.4423076923077
+      }
+    }
+  }
+}

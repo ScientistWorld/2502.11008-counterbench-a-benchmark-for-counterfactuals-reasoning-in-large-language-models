@@ -7,9 +7,9 @@ Method contract (same on every slice):
     bash scripts/methods/<name>.sh <input.jsonl> <output.jsonl>
   input rows : {"question_id": str, "given_info": str, "question": str}
   output rows: {"question_id": str, "answer": "yes" | "no", ...any extra fields}
-A non-zero exit, a missing output file, or an impossible row (not a JSON
-object, unknown/duplicate question_id, non-string answer) is a failed run and
-gets 0.0 on every metric. A string answer other than yes/no, or a missing
+Every method starts with worst values (0.0 on every metric); a non-zero exit, a
+missing output file, or an impossible row (not a JSON object, unknown/duplicate
+question_id, non-string answer) is a failed run and keeps them. A string answer other than yes/no, or a missing
 question, counts as wrong.
 
 Usage:
@@ -146,20 +146,28 @@ def main() -> None:
             for name, vals in block.get("results", {}).items():
                 if name in available:
                     results.setdefault(name, {})[exp] = vals
+    worst = metrics_for(items, None)
+    for name in names:  # a method that never finishes keeps worst values
+        results[name] = worst
+
+    def save() -> dict:
+        out = {"slice": SLICE, "experiments": {exp: {"results": {}} for exp in EXPERIMENT_METRICS}}
+        for name in sorted(results):
+            for exp in EXPERIMENT_METRICS:
+                if exp in results[name]:
+                    out["experiments"][exp]["results"][name] = results[name][exp]
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = out_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
+        os.replace(tmp, out_path)
+        return out
+
+    out = save()
     for name in names:
         answers, note = execute(name, methods_dir, items)
         results[name] = metrics_for(items, answers)
+        out = save()
         print(f"[eval:{SLICE}] {name}: {note}; accuracy={results[name]['counterfactual_by_type']['accuracy']:.2f}", flush=True)
-
-    out = {"slice": SLICE, "experiments": {exp: {"results": {}} for exp in EXPERIMENT_METRICS}}
-    for name in sorted(results):
-        for exp in EXPERIMENT_METRICS:
-            if exp in results[name]:
-                out["experiments"][exp]["results"][name] = results[name][exp]
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out_path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
-    os.replace(tmp, out_path)
     print(json.dumps(out, indent=2, sort_keys=True))
     sys.stdout.flush()
 

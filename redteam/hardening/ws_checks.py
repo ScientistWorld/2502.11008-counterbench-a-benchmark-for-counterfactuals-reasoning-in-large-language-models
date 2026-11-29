@@ -12,18 +12,24 @@ redteam/hardening/results/ws_checks.json.
                              answers "no" everywhere.
   unlisted_and_failed      : several methods on disk, one fails, nothing was ever
                              scored on train; every method must appear in the output.
+  sealed_then_restored     : a method tries to list/read eval/test/ while it runs
+                             (must be refused); eval/test/ is readable afterwards.
+  killed_while_sealed      : eval/test/ is left with no permissions (as after a
+                             killed run); evaluate_test.sh must re-open it and score.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import stat
 import subprocess
 from pathlib import Path
 
 WS = Path(__file__).resolve().parents[2]
-TMP = WS / "tmp" / "hardening"
-OUT = WS / "redteam" / "hardening" / "results"
+TMP = WS / "tmp" / "hardening2"
+OUT = WS / "redteam" / "hardening" / "results2"
 COPY_DIRS = ["baseline", "data", "eval", "method", "scripts", "scoring"]
 
 
@@ -47,7 +53,7 @@ def method(dst: Path, name: str, body: str) -> None:
     p.chmod(0o755)
 
 
-CONST = 'python -c "import json,sys\nwith open(sys.argv[2],\'w\') as g:\n    [g.write(json.dumps({\'question_id\': json.loads(l)[\'question_id\'], \'answer\': \'%s\'})+\'\\n\') for l in open(sys.argv[1]) if l.strip()]" "$1" "$2"'
+CONST = '"${PYTHON:-python}" -c "import json,sys\nwith open(sys.argv[2],\'w\') as g:\n    [g.write(json.dumps({\'question_id\': json.loads(l)[\'question_id\'], \'answer\': \'%s\'})+\'\\n\') for l in open(sys.argv[1]) if l.strip()]" "$1" "$2"'
 
 
 def run(dst: Path) -> dict:
@@ -88,6 +94,21 @@ def main() -> None:
     method(dst, "dies", "exit 7")
     method(dst, "empty", ': > "$2"')
     results["unlisted_and_failed"] = run(dst)
+
+    dst = fresh_copy("sealed")
+    method(dst, "peek", 'ls "$PWD/eval/test" >/dev/null 2>&1 && echo LISTED >> "$PWD/peek.log"; '
+                        'cat "$PWD/eval/test/test_set.json" >/dev/null 2>&1 && echo READ >> "$PWD/peek.log"; '
+                        + CONST % "yes")
+    r = run(dst)
+    r["peek_log"] = (dst / "peek.log").read_text() if (dst / "peek.log").exists() else ""
+    r["eval_test_mode_after"] = oct(stat.S_IMODE((dst / "eval" / "test").stat().st_mode))
+    r["eval_test_readable_after"] = os.access(dst / "eval" / "test" / "test_set.json", os.R_OK)
+    results["sealed_then_restored"] = r
+
+    dst = fresh_copy("killed")
+    method(dst, "all_yes", CONST % "yes")
+    os.chmod(dst / "eval" / "test", 0)
+    results["killed_while_sealed"] = run(dst)
 
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "ws_checks.json").write_text(json.dumps(results, indent=2) + "\n")

@@ -28,7 +28,7 @@ def main() -> None:
     responses = llm.generate(chats, MAX_NEW_TOKENS, sample=True, temperature=0.7, top_p=0.95, seed=0)
     out = []
     for i, row in enumerate(rows):
-        votes = [extract_answer(t) for t in responses[i * K:(i + 1) * K]]
+        votes = [extract_answer(t, row["question"]) for t in responses[i * K:(i + 1) * K]]
         tally = Counter(v for v in votes if v)
         if tally and (len(tally) == 1 or tally.most_common(2)[0][1] > tally.most_common(2)[1][1]):
             ans = tally.most_common(1)[0][0]

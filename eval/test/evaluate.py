@@ -3,13 +3,19 @@
 Runs every registered method (`scripts/methods/<name>.sh`) on the held-out
 questions in `eval/test/test_set.json`, then scores the answers it returns.
 
-Protocol per method:
+Protocol:
+  0. Load the stored questions into memory, write worst values for every
+     registered method to scoring/scores_test.json, then seal eval/test/ (no
+     read, list or execute permission) until every method has returned, so a
+     running method can neither read the stored causal models nor rebuild them.
+  Per method:
   1. Write the questions (question_id, given_info, question; nothing else) to a
      fresh temporary directory outside the workspace.
   2. Run `bash scripts/methods/<name>.sh <input.jsonl> <output.jsonl>` from the
-     workspace root. No time limit is imposed.
+     workspace root, in its own process group (killed when the script returns).
+     No time limit is imposed.
   3. Only after the method has returned, derive the gold answers from the
-     stored causal models in memory and score the output.
+     causal models held in memory and score the output.
 
 A run that exits non-zero, writes no output file, or writes an impossible row
 (not a JSON object, unknown or duplicate question_id, non-string answer) is a
@@ -23,12 +29,15 @@ This module is self-contained: it imports nothing from the workspace.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import itertools
 import json
 import os
 import re
 import shutil
+import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -36,7 +45,8 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TEST_FILE = Path(__file__).with_name("test_set.json")
+TEST_DIR = Path(__file__).resolve().parent
+TEST_FILE = TEST_DIR / "test_set.json"
 TEST_SHA256 = "3fca7c36001ca65e6902da4e9a38bfc37db51ac57623179253f35b66ff694f76"
 SLICE = "test"
 
@@ -119,6 +129,24 @@ def load_items() -> list[dict]:
 
 # --- running methods --------------------------------------------------------
 
+@contextlib.contextmanager
+def sealed(path: Path):
+    """Remove every permission on eval/test/ while methods run; restore afterwards."""
+    mode = stat.S_IMODE(path.stat().st_mode)
+    try:
+        os.chmod(path, 0)
+    except OSError as exc:
+        print(f"[eval:{SLICE}] warning: could not seal {path}: {exc}", file=sys.stderr)
+        yield
+        return
+    try:
+        if os.access(path / TEST_FILE.name, os.R_OK):
+            print(f"[eval:{SLICE}] warning: {path} is still readable while methods run", file=sys.stderr)
+        yield
+    finally:
+        os.chmod(path, mode | stat.S_IRWXU)
+
+
 def discover_methods(methods_dir: Path) -> list[str]:
     names = []
     for p in sorted(methods_dir.glob("*.sh")):
@@ -140,10 +168,14 @@ def run_method(name: str, methods_dir: Path, items: list[dict]) -> tuple[bool, d
         script = methods_dir / f"{name}.sh"
         print(f"[eval:{SLICE}] running method '{name}' on {len(items)} questions", flush=True)
         try:
-            proc = subprocess.run(["bash", str(script), str(inp), str(out)], cwd=str(ROOT))
-            rc = proc.returncode
+            proc = subprocess.Popen(["bash", str(script), str(inp), str(out)], cwd=str(ROOT),
+                                    start_new_session=True)
+            rc = proc.wait()
         except OSError as exc:
             return False, None, f"could not start: {exc}"
+        finally:
+            with contextlib.suppress(Exception):
+                os.killpg(proc.pid, signal.SIGKILL)
         if rc != 0:
             return False, None, f"exit code {rc}"
         if not out.is_file():
@@ -236,19 +268,24 @@ def main() -> None:
     names = discover_methods(methods_dir)
     if not names:
         print(f"[eval:{SLICE}] no methods found in {methods_dir}", file=sys.stderr)
-    per_method: dict[str, dict] = {}
-    write_scores(out_path, per_method)
-    for name in names:
-        ok, answers, note = run_method(name, methods_dir, items)
-        metrics, correct = score(items, answers if ok else None)
-        per_method[name] = metrics
-        write_scores(out_path, per_method)
-        if a.details_dir:
-            d = Path(a.details_dir)
-            d.mkdir(parents=True, exist_ok=True)
-            (d / f"{name}.json").write_text(json.dumps({"ok": ok, "note": note, "correct": correct}))
-        status = "FAILED (" + note + ") -> worst values" if not ok else "ok"
-        print(f"[eval:{SLICE}] {name}: {status}; accuracy={metrics['counterfactual_by_type']['accuracy']:.2f}", flush=True)
+    worst, _ = score(items, None)
+    per_method: dict[str, dict] = {name: worst for name in names}
+    write_scores(out_path, per_method)  # a method that never finishes keeps its worst values
+    details: dict[str, dict] = {}
+    with sealed(TEST_DIR):
+        for name in names:
+            ok, answers, note = run_method(name, methods_dir, items)
+            metrics, correct = score(items, answers if ok else None)
+            per_method[name] = metrics
+            details[name] = {"ok": ok, "note": note, "correct": correct}
+            write_scores(out_path, per_method)
+            status = "FAILED (" + note + ") -> worst values" if not ok else "ok"
+            print(f"[eval:{SLICE}] {name}: {status}; accuracy={metrics['counterfactual_by_type']['accuracy']:.2f}", flush=True)
+    if a.details_dir:  # per-question data only after every method has returned
+        d = Path(a.details_dir)
+        d.mkdir(parents=True, exist_ok=True)
+        for name, det in details.items():
+            (d / f"{name}.json").write_text(json.dumps(det))
     print(json.dumps(json.loads(out_path.read_text()), indent=2, sort_keys=True))
 
 

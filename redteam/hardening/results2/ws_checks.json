@@ -1,0 +1,43 @@
+{
+  "forged_scores_with_crash": {
+    "rc": 0,
+    "accuracy_by_method": {
+      "ghost": 0.0
+    },
+    "stderr_tail": ""
+  },
+  "patched_data_module": {
+    "rc": 0,
+    "accuracy_by_method": {
+      "all_no": 50.0
+    },
+    "stderr_tail": ""
+  },
+  "unlisted_and_failed": {
+    "rc": 0,
+    "accuracy_by_method": {
+      "all_no": 50.0,
+      "all_yes": 50.0,
+      "dies": 0.0,
+      "empty": 0.0
+    },
+    "stderr_tail": ""
+  },
+  "sealed_then_restored": {
+    "rc": 0,
+    "accuracy_by_method": {
+      "peek": 50.0
+    },
+    "stderr_tail": "",
+    "peek_log": "",
+    "eval_test_mode_after": "0o2770",
+    "eval_test_readable_after": true
+  },
+  "killed_while_sealed": {
+    "rc": 0,
+    "accuracy_by_method": {
+      "all_yes": 50.0
+    },
+    "stderr_tail": ""
+  }
+}

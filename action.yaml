@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Hardening check: CoIn (paper's method) on Qwen2.5-7B vs standard vs random on hidden generated test, train slice and CounterBench; then weaker/better variants (no-search, self-consistency, extract+execute) and shortcut probes through the hidden test; analysis."
+notes: "Hardening pass 2: rerun CoIn reference (final answer reader) + standard + random through the final sealed hidden test; shortcut probes (hidden-data scan/regen, parsers, failures), replayed variants, workspace checks; train + CounterBench from final code; CoIn self-consistency variant; analysis."

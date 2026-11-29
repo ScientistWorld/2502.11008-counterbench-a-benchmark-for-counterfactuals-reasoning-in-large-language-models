@@ -1,12 +1,13 @@
 """Hardening analysis: rank proxy, paired comparisons and noise on the hidden test.
 
 Reads
-  scoring/reference.json                              weights, coefficients, directions
-  scoring/scores_test.json                            clean reference run (coin, standard, random)
-  redteam/hardening/results/scores_test_variants.json variants and shortcut probes
-  tmp/hardening/details_*/<method>.json               per-question correctness (not committed)
-  eval/test/test_set.json                             per-question type / size / order
-Writes redteam/hardening/results/summary.json and summary.md (aggregates only).
+  scoring/reference.json                               weights, coefficients, directions
+  scoring/scores_test.json                             clean reference run (coin, standard, random)
+  redteam/hardening/results2/scores_test_variants.json variants and shortcut probes
+  tmp/hardening2/details_*/<method>.json               per-question correctness (not committed)
+  tmp/hardening{,2}/responses_test/*.jsonl             raw generations of the two jobs (determinism)
+  eval/test/test_set.json                              per-question type / size / order
+Writes redteam/hardening/results2/summary.json and summary.md (aggregates only).
 
 Rank proxy = sum over experiments of weight * sum over metrics of |coefficient| *
 (score - reference score), in raw percentage points (the cross-attempt spread
@@ -22,9 +23,10 @@ from collections import defaultdict
 from pathlib import Path
 
 WS = Path(__file__).resolve().parents[2]
-OUT = WS / "redteam" / "hardening" / "results"
+OUT = WS / "redteam" / "hardening" / "results2"
+TMP = WS / "tmp" / "hardening2"
 REF_NAME = "coin"
-B = 2000
+B = 1000
 
 
 def load(p: Path):
@@ -85,7 +87,7 @@ def main() -> None:
             for name, vals in block["results"].items():
                 rows.setdefault(name, {})[exp] = vals
     details: dict[str, dict] = {}
-    for d in sorted((WS / "tmp" / "hardening").glob("details_*")):
+    for d in sorted(TMP.glob("details_*")):
         for f in d.glob("*.json"):
             details[f.stem] = json.loads(f.read_text())
     if REF_NAME not in rows:
@@ -140,6 +142,17 @@ def main() -> None:
                           "z": entry["rank_proxy"] / sd if sd > 0 else None})
         summary["methods"][name] = entry
 
+    # determinism: raw greedy generations of this job vs the earlier hardening job
+    det = {}
+    for m in ("coin", "standard"):
+        a_p, b_p = WS / "tmp" / "hardening" / "responses_test" / f"{m}.jsonl", TMP / "responses_test" / f"{m}.jsonl"
+        if a_p.exists() and b_p.exists():
+            a = {json.loads(l)["question_id"]: json.loads(l)["response"] for l in a_p.read_text().splitlines() if l.strip()}
+            b = {json.loads(l)["question_id"]: json.loads(l)["response"] for l in b_p.read_text().splitlines() if l.strip()}
+            common = sorted(set(a) & set(b))
+            det[m] = {"compared": len(common), "identical_text": sum(a[q] == b[q] for q in common)}
+    summary["determinism_vs_earlier_job"] = det
+
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
     lines = [f"Reference row: `{REF_NAME}` (hidden test). Rank proxy in raw pp; paired SD from {B} question bootstraps.", ""]
@@ -156,6 +169,9 @@ def main() -> None:
             f"{e['rank_proxy']:+.1f} | {e.get('paired_sd_rank_proxy', float('nan')):.2f} | "
             f"{(e.get('z') if e.get('z') is not None else float('nan')):+.1f} | "
             f"{e.get('wins_vs_ref', '-')}/{e.get('losses_vs_ref', '-')} | {e.get('mcnemar_p', float('nan')):.2g} |")
+    if det:
+        lines += ["", "Greedy generations, this job vs the earlier hardening job (same prompts): " +
+                  ", ".join(f"{m}: {v['identical_text']}/{v['compared']} identical" for m, v in det.items())]
     (OUT / "summary.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
