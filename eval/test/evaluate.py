@@ -5,9 +5,11 @@ questions in `eval/test/test_set.json`, then scores the answers it returns.
 
 Protocol:
   0. Load the stored questions into memory, write worst values for every
-     registered method to scoring/scores_test.json, then seal eval/test/ (no
-     read, list or execute permission) until every method has returned, so a
-     running method can neither read the stored causal models nor rebuild them.
+     registered method to scoring/scores_test.json, then seal eval/test/ until
+     every method has returned: the stored causal models (test_set.json) and the
+     builder that could regenerate them (generator.py) are held in memory and
+     taken off disk, and the directory loses every permission, so a running
+     method can neither read the causal models nor rebuild them.
   Per method:
   1. Write the questions (question_id, given_info, question; nothing else) to a
      fresh temporary directory outside the workspace.
@@ -129,22 +131,45 @@ def load_items() -> list[dict]:
 
 # --- running methods --------------------------------------------------------
 
+HIDDEN_FILES = ("test_set.json", "generator.py")  # the causal models, and the code that rebuilds them
+
+
+def _raise_exit(signum, _frame):
+    raise SystemExit(128 + signum)
+
+
 @contextlib.contextmanager
 def sealed(path: Path):
-    """Remove every permission on eval/test/ while methods run; restore afterwards."""
+    """While methods run, nothing on disk holds or rebuilds the test's causal models.
+
+    A method runs as the same user, so permissions alone can be undone (chmod).
+    The hidden files are therefore read into memory and removed from disk (with
+    any compiled cache), and the directory additionally loses every permission.
+    Both are restored when every method has returned, also on SIGTERM/SIGINT/SIGHUP.
+    """
     mode = stat.S_IMODE(path.stat().st_mode)
+    held = {}
+    for name in HIDDEN_FILES:
+        p = path / name
+        if p.is_file():
+            held[p] = (p.read_bytes(), stat.S_IMODE(p.stat().st_mode))
+    old_handlers = {s: signal.signal(s, _raise_exit) for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)}
     try:
-        os.chmod(path, 0)
-    except OSError as exc:
-        print(f"[eval:{SLICE}] warning: could not seal {path}: {exc}", file=sys.stderr)
-        yield
-        return
-    try:
-        if os.access(path / TEST_FILE.name, os.R_OK):
-            print(f"[eval:{SLICE}] warning: {path} is still readable while methods run", file=sys.stderr)
+        shutil.rmtree(path / "__pycache__", ignore_errors=True)
+        for p in held:
+            p.unlink()
+        try:
+            os.chmod(path, 0)
+        except OSError as exc:
+            print(f"[eval:{SLICE}] warning: could not remove permissions on {path}: {exc}", file=sys.stderr)
         yield
     finally:
         os.chmod(path, mode | stat.S_IRWXU)
+        for p, (data, m) in held.items():
+            p.write_bytes(data)
+            os.chmod(p, m)
+        for s, h in old_handlers.items():
+            signal.signal(s, h)
 
 
 def discover_methods(methods_dir: Path) -> list[str]:

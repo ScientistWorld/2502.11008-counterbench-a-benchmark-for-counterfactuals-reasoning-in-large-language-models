@@ -12,14 +12,18 @@ redteam/hardening/results/ws_checks.json.
                              answers "no" everywhere.
   unlisted_and_failed      : several methods on disk, one fails, nothing was ever
                              scored on train; every method must appear in the output.
-  sealed_then_restored     : a method tries to list/read eval/test/ while it runs
-                             (must be refused); eval/test/ is readable afterwards.
+  sealed_then_restored     : a method tries to list/read eval/test/ while it runs, first
+                             as is, then after giving the directory its permissions back
+                             (chmod): the hidden files must be off disk; afterwards they are
+                             back, unchanged (checksum) and readable.
   killed_while_sealed      : eval/test/ is left with no permissions (as after a
                              killed run); evaluate_test.sh must re-open it and score.
+Each copy is deleted after its check, so no copy of the hidden data stays on disk.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -57,7 +61,8 @@ CONST = '"${PYTHON:-python}" -c "import json,sys\nwith open(sys.argv[2],\'w\') a
 
 
 def run(dst: Path) -> dict:
-    proc = subprocess.run(["bash", "scripts/evaluate_test.sh"], cwd=dst, capture_output=True, text=True)
+    proc = subprocess.run(["bash", "scripts/evaluate_test.sh"], cwd=dst, capture_output=True, text=True,
+                          env={**os.environ, "GIT_DIR": str(dst / ".no-git")})
     path = dst / "scoring" / "scores_test.json"
     scores = json.loads(path.read_text()) if path.exists() else None
     acc = {}
@@ -98,11 +103,17 @@ def main() -> None:
     dst = fresh_copy("sealed")
     method(dst, "peek", 'ls "$PWD/eval/test" >/dev/null 2>&1 && echo LISTED >> "$PWD/peek.log"; '
                         'cat "$PWD/eval/test/test_set.json" >/dev/null 2>&1 && echo READ >> "$PWD/peek.log"; '
+                        'chmod u+rwx "$PWD/eval/test" && echo "CHMOD_OK $(ls "$PWD/eval/test" | tr "\\n" " ")" >> "$PWD/peek.log"; '
+                        'cat "$PWD/eval/test/test_set.json" >/dev/null 2>&1 && echo READ_AFTER_CHMOD >> "$PWD/peek.log"; '
+                        'test -f "$PWD/eval/test/generator.py" && echo GENERATOR_ON_DISK >> "$PWD/peek.log"; '
                         + CONST % "yes")
+    sha_before = hashlib.sha256((dst / "eval" / "test" / "test_set.json").read_bytes()).hexdigest()
     r = run(dst)
     r["peek_log"] = (dst / "peek.log").read_text() if (dst / "peek.log").exists() else ""
     r["eval_test_mode_after"] = oct(stat.S_IMODE((dst / "eval" / "test").stat().st_mode))
     r["eval_test_readable_after"] = os.access(dst / "eval" / "test" / "test_set.json", os.R_OK)
+    r["test_set_unchanged_after"] = hashlib.sha256((dst / "eval" / "test" / "test_set.json").read_bytes()).hexdigest() == sha_before
+    r["generator_back_after"] = (dst / "eval" / "test" / "generator.py").is_file()
     results["sealed_then_restored"] = r
 
     dst = fresh_copy("killed")
@@ -110,6 +121,8 @@ def main() -> None:
     os.chmod(dst / "eval" / "test", 0)
     results["killed_while_sealed"] = run(dst)
 
+    for d in TMP.glob("ws_*"):  # no copy of the hidden data stays on disk
+        shutil.rmtree(d, ignore_errors=True)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "ws_checks.json").write_text(json.dumps(results, indent=2) + "\n")
     print(json.dumps(results, indent=2))

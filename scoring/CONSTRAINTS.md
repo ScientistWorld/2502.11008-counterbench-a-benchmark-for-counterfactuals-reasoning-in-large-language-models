@@ -1,23 +1,34 @@
 # Scientist Constraints
 
+## Method Contract
+
+- A method is a script `scripts/methods/<name>.sh <input.jsonl> <output.jsonl>`, run from the workspace root.
+  - Input rows: `question_id`, `given_info`, `question`.
+  - Output rows: `{"question_id", "answer": "yes" | "no"}`.
+- The hidden test runs every registered method on questions it has never seen, with one GPU, no internet and no time limit. A method must therefore work offline from what is in the workspace (after `scripts/download.sh`).
+- A crash, a missing output file or an impossible row (non-string answer, unknown or duplicate id) scores 0.0 on every metric.
+
+## Model
+
+- The only language model a method may use is the provided **Qwen2.5-7B-Instruct** (`data/downloads/Qwen2.5-7B-Instruct`), with its weights unchanged.
+- No other or larger model, no paid or closed API, no fine-tuning or adapters.
+- The reference and the baselines all use this model, so a gain must come from how the model is used: prompting, decoding, sampling and aggregation, multi-step pipelines, verification, or handing a formal representation the model wrote to an exact program.
+
 ## Data
 
-Use the provided CounterBench alpha dataset file `data_balanced_alpha_V1.json` for the main benchmark. Do not add new labeled counterfactual questions to the evaluation set or train on the benchmark labels.
+- Do not read, copy or regenerate anything under `eval/test/`, or any file derived from it, from inside a method. The hidden test removes that data from disk while methods run.
+- The train slice (`eval/train/train_set.json`) and the CounterBench alpha set (`data/downloads/`) may be used for development, demonstrations and checking. Do not tune to the hidden test. It is worded differently, so wording-specific tricks do not transfer.
+- The natural-language reading of each scenario must go through the model. A hand-written grammar or regex parser for particular wordings is out of scope, and it fails on the hidden wordings anyway.
 
 ## Evaluation
 
-Submit prediction artifacts in the same JSONL format and score them with `scripts/evaluate.sh`. The evaluator must remain method-agnostic and must not import from `method/`.
-
-## Model Resources
-
-If using an LLM, use an offline local/open model available through the workspace downloads or a similarly sized local model. Do not use paid or closed API calls. Improvements should come from reasoning procedure changes, not from switching to a much larger proprietary model.
-
-The `coin_gpt4o_mini` reproduced executor is included to compare against the paper's GPT-4o mini target, but it is not a closed-model API call. Local LLM prompt experiments should use the paired `standard_local_qwen` and `coin_local_qwen` artifacts so model capacity is held fixed.
+- Score with `scripts/evaluate_train.sh` (train) and `scripts/evaluate.sh` (paper's data). Do not edit `eval/` or the gold data.
+- `eval/` never imports `method/`.
 
 ## Compliance Checklist
 
-- [ ] Evaluation uses `data/downloads/data_balanced_alpha_V1.json`
-- [ ] No benchmark labels are used to tune answers
-- [ ] Predictions are scored through `scripts/evaluate.sh`
-- [ ] No paid or closed API model is used
-- [ ] `eval/` does not import from `method/`
+- [ ] Only the provided Qwen2.5-7B-Instruct weights, unchanged, are used
+- [ ] No API or network access at run time
+- [ ] The method reads nothing under `eval/test/`
+- [ ] No hand-written parser of specific question wordings
+- [ ] Answers are `yes` / `no` strings, one row per question

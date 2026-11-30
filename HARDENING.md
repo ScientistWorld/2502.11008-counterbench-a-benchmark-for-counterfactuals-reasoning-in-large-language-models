@@ -29,6 +29,14 @@ changed and why; the final numbers are filled in when the job returns.
    until every method has returned. Per-question details are written only after that.
    `scripts/evaluate_test.sh` re-opens the directory first, in case an earlier run was killed
    while sealed. Measured on the login node, both probes score 51.8 (coin fallback) after the fix.
+
+   Third session: the permission seal alone could be undone, because the method runs as the
+   same user. The `unseal` probe chmods `eval/test/` back, then scans and rebuilds. It scored 100.0
+   on that evaluator (`redteam/hardening/results2/before/unseal_probe_previous_evaluator.json`).
+   The evaluator now also holds `test_set.json` and `generator.py` in memory and takes them off
+   disk (and drops `__pycache__`) while methods run. It restores them afterwards, also on
+   SIGTERM/SIGINT/SIGHUP. On the login node `unseal`, `scan_scm` and `regen` all score 51.8 now.
+   The workspace checks confirm the files come back unchanged (checksum).
 2. **Worst values first.** Both evaluators write 0.0 for every registered method before running
    any of them, so a method that never finishes (job killed) keeps worst values instead of
    going missing. Each method runs in its own process group, which is killed when its script returns.

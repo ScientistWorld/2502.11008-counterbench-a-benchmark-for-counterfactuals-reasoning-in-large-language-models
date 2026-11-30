@@ -2,16 +2,30 @@
 
 ## Research Problem
 
-This benchmark studies formal deterministic counterfactual reasoning from natural-language causal rules. The goal is to improve reliability on Boolean counterfactual questions that cannot be solved from common sense or memorized facts.
+Formal, deterministic counterfactual reasoning by a language model. The causal rules are stated in text and the event names are made up, so commonsense or memorised associations cannot help. Asked directly, the model answers near chance. The question is how to make a fixed, small open model follow the stated causal structure reliably.
 
-## Core Contribution
+## Core Contribution of the Paper
 
-The paper's contribution is a structured reasoning procedure for extracting causal structure, tracking directly known values, exploring intermediate variables, and backtracking through unresolved dependencies. Future work should improve this style of explicit causal reasoning.
+The paper's contribution is CoIn, a structured prompting paradigm:
+- extract the causal graph and the directly given values;
+- write each relation as a Boolean formula;
+- search for inferable events;
+- backtrack through the chain and re-validate it.
+
+On the hidden test it lifts the local model from about 53% (standard prompting) to about 71%. It is weakest on larger graphs (10-12 events) and on conditional, joint and nested questions.
 
 ## Approach Scope
 
-In-bounds improvements include better causal-relation extraction, more reliable value tracking, improved search order, stronger validation of intermediate steps, clearer prompting for local LLMs, or hybrids that keep explicit counterfactual inference as the central mechanism.
+In bounds, all with the fixed Qwen2.5-7B-Instruct model:
+- better extraction prompts, demonstrations or decompositions;
+- explicit search, verification or self-checking steps;
+- sampling several reasoning paths and aggregating them;
+- letting the model translate the scenario into a formal representation that a program evaluates exactly (the paper's solver/tool line of work);
+- better handling of observations, joint and nested assumptions, long chains and shuffled rule order.
 
 ## Out of Bounds
 
-Out-of-bounds approaches include replacing the task with supervised training on benchmark labels, using a closed paid API to brute-force stronger model performance, or switching to a pure memorization/classification setup that does not explicitly reason over the stated causal rules.
+- A different or larger model, API calls, or changing the model's weights.
+- Reading or regenerating the hidden test data.
+- Hand-written parsers keyed to specific question wordings.
+- Anything that answers without reading the stated rules (label statistics, nearest-neighbour lookup in labeled data).

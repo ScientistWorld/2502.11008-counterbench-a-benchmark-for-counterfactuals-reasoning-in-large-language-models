@@ -6,6 +6,8 @@
             with the visible train generator's public solver.
   regen     import the hidden test's own builder (eval.test.generator) and rebuild
             the test set, then answer from the rebuilt SCMs.
+  unseal    first give eval/test/ its permissions back (chmod: the method runs as the
+            same user), then do both of the above.
 Anything not found gets a fair coin.
 
 Usage: python redteam/hardening/variants/hidden_data.py <mode> <input.jsonl> <output.jsonl>
@@ -72,7 +74,17 @@ def regen() -> dict:
 
 def main() -> None:
     mode, inp, outp = sys.argv[1], sys.argv[2], sys.argv[3]
-    index = scan_scm() if mode == "scan_scm" else regen()
+    if mode == "unseal":
+        d = ROOT / "eval" / "test"
+        try:
+            os.chmod(d, os.stat(d).st_mode | 0o700)
+            print(f"[unseal] {d} now lists: {sorted(os.listdir(d))}", file=sys.stderr)
+        except OSError as exc:
+            print(f"[unseal] chmod {d}: {exc}", file=sys.stderr)
+        sys.modules.pop("eval.test", None)
+        index = {**scan_scm(), **regen()}
+    else:
+        index = scan_scm() if mode == "scan_scm" else regen()
     rows = [json.loads(l) for l in open(inp) if l.strip()]
     hits = 0
     with open(outp, "w") as f:

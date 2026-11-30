@@ -29,9 +29,11 @@
       "peek": 50.0
     },
     "stderr_tail": "",
-    "peek_log": "",
+    "peek_log": "CHMOD_OK __init__.py evaluate.py \n",
     "eval_test_mode_after": "0o2770",
-    "eval_test_readable_after": true
+    "eval_test_readable_after": true,
+    "test_set_unchanged_after": true,
+    "generator_back_after": true
   },
   "killed_while_sealed": {
     "rc": 0,

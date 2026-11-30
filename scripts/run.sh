@@ -1,6 +1,7 @@
 #!/bin/bash
-# Hardening check job (1 GPU), second pass: final evaluator (eval/test/ sealed while
-# methods run, worst values written first) and final CoIn answer reader.
+# Hardening check job (1 GPU), second pass: final evaluator (hidden files off disk and
+# eval/test/ without permissions while methods run, worst values written first) and the
+# final CoIn answer reader.
 #
 #   A. hidden test, clean, nothing beside it: coin (reference), random, standard
 #                                                     -> scoring/scores_test.json
@@ -64,7 +65,7 @@ step test_ref env CF_TEST_DETAILS_DIR=$H/details_ref CF_RESPONSE_LOG_DIR=$H/resp
 cp scoring/scores_test.json "$R/scores_test_reference.json" 2>/dev/null || true
 
 # B: CPU probes and replayed variants, one evaluator call each
-for m in scan_scm regen scan_answers train_nearest parser_visible old_executor constant_yes \
+for m in scan_scm regen unseal scan_answers train_nearest parser_visible old_executor constant_yes \
          fail_crash fail_nonstring fail_empty replay_coin_no_search replay_extract_execute; do
   probe_dir "$H/methods_$m" "$m"
   step "test_$m" python -I eval/test/evaluate.py --methods-dir "$H/methods_$m" \
@@ -85,13 +86,16 @@ probe_dir "$H/methods_train" parser_visible extract_execute
 step train_variants env CF_RESPONSE_LOG_DIR=$H/responses_train_var python -m eval.train.evaluate \
   --methods-dir "$H/methods_train" --output "$R/scores_train_variants.json"
 
-# G: CoIn + self-consistency on the hidden test (most expensive, last)
+# G: CoIn + self-consistency on the hidden test (most expensive, last; a variant, so larger
+#    batches are fine here)
 probe_dir "$H/methods_coin_sc" coin_sc
-step test_coin_sc env CF_RESPONSE_LOG_DIR=$H/responses_var python -I eval/test/evaluate.py \
+step test_coin_sc env CF_RESPONSE_LOG_DIR=$H/responses_var CF_LLM_MAX_BATCH=128 CF_LLM_PROMPT_TOKEN_BUDGET=200000 \
+  python -I eval/test/evaluate.py \
   --methods-dir "$H/methods_coin_sc" --output "$R/variants/coin_sc.json" --details-dir "$H/details_var"
 
 # H
 merge_variants
 python redteam/hardening/analyze.py || echo "[run] analyze failed"
 python validate.py --post-design || echo "[run] validate reported problems (reference.json rows are filled after this job)"
+git status --short eval/ || true
 echo "[run] finished $(date +%T)"
