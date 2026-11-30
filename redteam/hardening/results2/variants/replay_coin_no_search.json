@@ -1,0 +1,38 @@
+{
+  "experiments": {
+    "counterfactual_by_size": {
+      "results": {
+        "replay_coin_no_search": {
+          "min_size_accuracy": 60.15625,
+          "vars10to12_accuracy": 63.020833333333336,
+          "vars5_accuracy": 78.90625,
+          "vars6_accuracy": 78.125,
+          "vars7_accuracy": 79.6875,
+          "vars8_accuracy": 67.96875,
+          "vars9_accuracy": 60.15625
+        }
+      }
+    },
+    "counterfactual_by_type": {
+      "results": {
+        "replay_coin_no_search": {
+          "accuracy": 70.67307692307692,
+          "basic_accuracy": 74.03846153846153,
+          "conditional_accuracy": 65.86538461538461,
+          "joint_accuracy": 70.67307692307692,
+          "min_type_accuracy": 65.86538461538461,
+          "nested_accuracy": 72.11538461538461
+        }
+      }
+    },
+    "rule_order": {
+      "results": {
+        "replay_coin_no_search": {
+          "causal_order_accuracy": 73.07692307692308,
+          "shuffled_order_accuracy": 68.26923076923077
+        }
+      }
+    }
+  },
+  "slice": "test"
+}

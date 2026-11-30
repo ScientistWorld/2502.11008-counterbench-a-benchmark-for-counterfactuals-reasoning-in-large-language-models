@@ -3,13 +3,13 @@
     "counterfactual_by_size": {
       "results": {
         "coin": {
-          "min_size_accuracy": 60.416666666666664,
-          "vars10to12_accuracy": 60.416666666666664,
-          "vars5_accuracy": 76.5625,
-          "vars6_accuracy": 79.6875,
+          "min_size_accuracy": 64.0625,
+          "vars10to12_accuracy": 66.66666666666667,
+          "vars5_accuracy": 81.25,
+          "vars6_accuracy": 82.8125,
           "vars7_accuracy": 73.4375,
-          "vars8_accuracy": 65.625,
-          "vars9_accuracy": 62.5
+          "vars8_accuracy": 78.125,
+          "vars9_accuracy": 64.0625
         },
         "random": {
           "min_size_accuracy": 39.0625,
@@ -34,12 +34,12 @@
     "counterfactual_by_type": {
       "results": {
         "coin": {
-          "accuracy": 68.99038461538461,
-          "basic_accuracy": 75.96153846153847,
-          "conditional_accuracy": 61.53846153846154,
-          "joint_accuracy": 72.11538461538461,
-          "min_type_accuracy": 61.53846153846154,
-          "nested_accuracy": 66.34615384615384
+          "accuracy": 73.79807692307692,
+          "basic_accuracy": 75.0,
+          "conditional_accuracy": 75.96153846153847,
+          "joint_accuracy": 75.96153846153847,
+          "min_type_accuracy": 68.26923076923077,
+          "nested_accuracy": 68.26923076923077
         },
         "random": {
           "accuracy": 50.96153846153846,
@@ -62,8 +62,8 @@
     "rule_order": {
       "results": {
         "coin": {
-          "causal_order_accuracy": 70.67307692307692,
-          "shuffled_order_accuracy": 67.3076923076923
+          "causal_order_accuracy": 69.71153846153847,
+          "shuffled_order_accuracy": 77.88461538461539
         },
         "random": {
           "causal_order_accuracy": 51.44230769230769,
