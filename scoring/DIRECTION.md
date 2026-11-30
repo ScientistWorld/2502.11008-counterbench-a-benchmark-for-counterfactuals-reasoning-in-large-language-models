@@ -12,7 +12,7 @@ The paper's contribution is CoIn, a structured prompting paradigm:
 - search for inferable events;
 - backtrack through the chain and re-validate it.
 
-On the hidden test it lifts the local model from about 53% (standard prompting) to about 71%. It is weakest on larger graphs (10-12 events) and on conditional, joint and nested questions.
+On the hidden test it lifts the local model from about 53% (standard prompting) to about 71%, with similar accuracy in all four query families. It is weakest on larger graphs (61% at 9 events, 67% at 10-12) and when the rules are listed in shuffled order (69% vs 75% causes-first).
 
 ## Approach Scope
 

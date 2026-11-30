@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -42,3 +42,9 @@
 ### [2026-05-27 20:28] - core_claim
 - Removed tracked generated CUDA cache and job-log artifacts from version control and added explicit ignore rules for `.nv/` and `jobs/`.
 - Re-ran `scripts/reproduce.sh`, train/test evaluation, and `python validate.py --compare`; all checks pass with the same 96.0% CoIn executor accuracy versus 48.9% random baseline.
+
+### [2026-11-30] - core_claim_plus
+- The reference is now the paper's own method: CoIn prompting on a local LLM (Qwen2.5-7B-Instruct, Figure 5 demonstration, greedy). It replaces the earlier hand-written regex parser.
+- Hidden test (832 generated questions, unseen wording): CoIn 71.6 vs standard prompting 53.5 vs random 50.6. On the paper's CounterBench alpha set: 67.8 vs 50.0 vs 52.4.
+- Secondary claims also hold: CoIn beats standard prompting in all four query types (Table 4), and accuracy falls with graph size (Table 5).
+- Not reproduced: CausalCoT and Solver baselines, CLADDER, multiple LLMs.

@@ -1,5 +1,5 @@
 {
-  "_notes": "Ranked numbers come from the hidden test (eval/test/): 832 freshly generated CounterBench-style questions (4 query types x graph sizes 5-12 x causal/shuffled rule order, balanced yes/no) worded with a phrasing pool that appears nowhere outside eval/test/. The reference method is the paper's CoIn prompting run on a local open model (Qwen2.5-7B-Instruct, greedy) instead of the paper's closed API models, so the paper's numbers are not on the gym's scale: they are kept unchanged under keys starting with '_paper_' (GPT-4o mini, the paper's Tables 4 and 5, on the released 1,000-question CounterBench alpha set). Results for coin / standard / random are the gym's own measurements on the hidden test (the same values as scoring/scores_test.json).",
+  "_notes": "Ranked numbers come from the hidden test (eval/test/): 832 freshly generated CounterBench-style questions (4 query types x graph sizes 5-12 x causal/shuffled rule order, balanced yes/no) worded with a phrasing pool and name inventory that appear nowhere outside eval/test/. The reference method `coin` is the paper's CoIn prompting (Figure 5 demonstration, greedy) run on a local open model (Qwen2.5-7B-Instruct) instead of the paper's closed API models; `standard` is the paper's Standard prompting on the same model; `random` is a fair coin. Their rows are the gym's own measurement on the hidden test (job 8b1eb480-e10, the same values as scoring/scores_test.json). The paper's numbers (GPT-4o mini, Tables 4 and 5, on the released 1,000-question CounterBench alpha set) are not on the gym's scale and are kept unchanged under keys starting with '_paper_'. rule_order and the 10-12-event bucket are beyond the paper and have no paper numbers.",
   "experiments": {
     "counterfactual_by_type": {
       "description": "Exact yes/no accuracy on deterministic counterfactual questions, overall and per query type (basic, conditional, joint, nested), with the worst type as a balance constraint.",
@@ -73,6 +73,33 @@
           "joint_accuracy": 50.4,
           "nested_accuracy": 50.0,
           "min_type_accuracy": 35.2
+        },
+        "coin": {
+          "type": "proposed",
+          "accuracy": 71.6346,
+          "basic_accuracy": 72.1154,
+          "conditional_accuracy": 71.1538,
+          "joint_accuracy": 72.5962,
+          "min_type_accuracy": 70.6731,
+          "nested_accuracy": 70.6731
+        },
+        "standard": {
+          "type": "baseline",
+          "accuracy": 53.4856,
+          "basic_accuracy": 52.8846,
+          "conditional_accuracy": 52.4038,
+          "joint_accuracy": 52.4038,
+          "min_type_accuracy": 52.4038,
+          "nested_accuracy": 56.25
+        },
+        "random": {
+          "type": "baseline",
+          "accuracy": 50.601,
+          "basic_accuracy": 47.5962,
+          "conditional_accuracy": 55.7692,
+          "joint_accuracy": 52.4038,
+          "min_type_accuracy": 46.6346,
+          "nested_accuracy": 46.6346
         }
       }
     },
@@ -144,6 +171,36 @@
           "vars8_accuracy": 61.5,
           "vars9_accuracy": 55.5,
           "min_size_accuracy": 55.5
+        },
+        "coin": {
+          "type": "proposed",
+          "min_size_accuracy": 60.9375,
+          "vars10to12_accuracy": 66.6667,
+          "vars5_accuracy": 76.5625,
+          "vars6_accuracy": 85.1562,
+          "vars7_accuracy": 73.4375,
+          "vars8_accuracy": 69.5312,
+          "vars9_accuracy": 60.9375
+        },
+        "standard": {
+          "type": "baseline",
+          "min_size_accuracy": 50.0,
+          "vars10to12_accuracy": 53.125,
+          "vars5_accuracy": 59.375,
+          "vars6_accuracy": 50.7812,
+          "vars7_accuracy": 53.125,
+          "vars8_accuracy": 54.6875,
+          "vars9_accuracy": 50.0
+        },
+        "random": {
+          "type": "baseline",
+          "min_size_accuracy": 43.75,
+          "vars10to12_accuracy": 51.0417,
+          "vars5_accuracy": 49.2188,
+          "vars6_accuracy": 53.9062,
+          "vars7_accuracy": 55.4688,
+          "vars8_accuracy": 43.75,
+          "vars9_accuracy": 50.0
         }
       }
     },
@@ -163,7 +220,23 @@
           "description": "Accuracy on questions whose rules are listed in a random order."
         }
       },
-      "results": {}
+      "results": {
+        "coin": {
+          "type": "proposed",
+          "causal_order_accuracy": 74.5192,
+          "shuffled_order_accuracy": 68.75
+        },
+        "standard": {
+          "type": "baseline",
+          "causal_order_accuracy": 54.0865,
+          "shuffled_order_accuracy": 52.8846
+        },
+        "random": {
+          "type": "baseline",
+          "causal_order_accuracy": 47.3558,
+          "shuffled_order_accuracy": 53.8462
+        }
+      }
     }
   }
 }

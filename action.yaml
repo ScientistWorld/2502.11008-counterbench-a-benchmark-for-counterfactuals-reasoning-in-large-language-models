@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
-milestone: core_claim
-notes: "Hardening pass 2 (resubmit; previous submission was cancelled in the queue): CoIn reference + standard + random through the final hidden test alone (hidden files now off disk while methods run); shortcut probes incl. chmod-unseal, replayed variants, workspace checks; train + CounterBench from final code; CoIn self-consistency variant; analysis."
+action: done
+milestone: core_claim_plus
+notes: "Hardened: reference = paper's CoIn on Qwen2.5-7B (hidden test 71.6 vs standard 53.5, random 50.6); better variant 77.2 (+10.0 proxy, z=2.7); hidden-data shortcuts (scan/regen/chmod-unseal) 100 -> 51.8 by taking test files off disk while methods run; all red-team shortcuts at chance or 0; docs, reference.json, run.sh final; validate passes. CoIn+self-consistency not run (worker deaths)."

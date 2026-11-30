@@ -1,5 +1,5 @@
 #!/bin/bash
-# Reproduce the reference end to end (needs 1 GPU; about an hour on an H100).
+# Reproduce the reference end to end (needs 1 GPU; about 2 hours on an H100).
 #
 #   1. paper's data   : CoIn vs standard prompting vs random on CounterBench alpha -> scoring/scores.json
 #   2. train slice    : the same methods on the visible train questions           -> scoring/scores_train.json
